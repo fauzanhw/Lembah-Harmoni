@@ -1,2173 +1,1707 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Lembah Harmoni 3D — Zanvora Studio</title>
-<style>
-  :root {
-    --panel-bg: rgba(16, 31, 23, 0.84);
-    --panel-border: rgba(180, 224, 152, 0.28);
-    --accent: #9be15d;
-    --accent-2: #facc15;
-    --text: #f3f9ee;
-    --muted: #b9cfb0;
-  }
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: #102016; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: var(--text);
-  }
-  #gameCanvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lembah Harmoni 3D — HD Edition</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #101914; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #f4f7f2; }
+    #gameCanvas { display: block; width: 100%; height: 100%; }
 
-  #zanvoraBackBtn {
-    position: fixed;
-    top: 12px;
-    left: 12px;
-    z-index: 9999;
-    pointer-events: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 13px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    background: rgba(15, 23, 42, 0.86);
-    color: #f8fafc;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(8px);
-    transition: transform 0.14s ease, background 0.14s ease;
-  }
-  #zanvoraBackBtn:hover { background: rgba(30, 41, 59, 0.96); transform: translateY(-1px); }
-  #zanvoraBackBtn:active { transform: scale(0.97); }
+    /* HUD Atas */
+    #hudTop {
+      position: fixed; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; z-index: 10; gap: 10px;
+    }
+    .panel {
+      background: rgba(18, 28, 22, 0.86);
+      border: 1px solid rgba(186, 220, 175, 0.28);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+      pointer-events: auto;
+    }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; font-weight: 600; }
+    .badge {
+      background: rgba(255,255,255,0.08);
+      padding: 4px 9px; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .bar-wrap { width: 110px; height: 9px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #4ade80, #a3e635); transition: width 0.2s; }
+    .event-banner {
+      margin-top: 6px; font-size: 12px; color: #fde047;
+      background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(250, 204, 21, 0.3);
+      padding: 4px 8px; border-radius: 8px;
+    }
 
-  #topBar {
-    position: fixed;
-    top: 12px;
-    left: 156px;
-    right: 12px;
-    z-index: 20;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    pointer-events: none;
-  }
-  .hud-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    pointer-events: auto;
-  }
-  .pill {
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
-    border-radius: 12px;
-    padding: 6px 11px;
-    font-size: 12px;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
-  }
-  .pill.gold { color: #fef08a; border-color: rgba(250, 204, 21, 0.42); }
-  .pill.buff { color: #bef264; border-color: rgba(163, 230, 53, 0.45); }
+    /* Minimap HD */
+    #minimapBox {
+      display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px;
+    }
+    #minimapCanvas {
+      width: 164px; height: 164px; border-radius: 12px;
+      border: 2px solid rgba(212, 238, 198, 0.5);
+      background: #1a2d1f; cursor: pointer;
+    }
+    .minimap-caption { font-size: 11px; color: #cde2c5; font-weight: 600; }
 
-  .icon-btn {
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
-    color: var(--text);
-    border-radius: 11px;
-    padding: 6px 10px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
-    transition: transform 0.12s ease, background 0.12s ease;
-  }
-  .icon-btn:hover { background: rgba(34, 62, 45, 0.94); }
-  .icon-btn:active { transform: scale(0.96); }
-  .icon-btn.active { background: rgba(132, 204, 22, 0.28); border-color: #bef264; color: #ecfccb; }
+    /* Toolbar Bawah */
+    #hudBottom {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      z-index: 10; pointer-events: none; width: min(96vw, 760px);
+    }
+    #contextPrompt {
+      background: rgba(15, 23, 19, 0.92);
+      border: 1px solid #86efac;
+      color: #ecfdf5; font-size: 13px; font-weight: 600;
+      padding: 6px 14px; border-radius: 999px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      display: none;
+    }
+    .toolbar {
+      display: flex; gap: 6px; flex-wrap: wrap; justify-content: center;
+      pointer-events: auto;
+    }
+    .tool-btn {
+      background: rgba(22, 34, 27, 0.9);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: #eef5ec; padding: 7px 10px; border-radius: 11px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; min-width: 64px;
+      transition: transform 0.12s, border-color 0.12s, background 0.12s;
+    }
+    .tool-btn.active {
+      border-color: #fde047; background: rgba(74, 112, 58, 0.92);
+      transform: translateY(-2px);
+    }
+    .tool-lvl { font-size: 10px; color: #fde047; }
 
-  #toast {
-    position: fixed;
-    top: 58px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-8px);
-    z-index: 40;
-    background: rgba(14, 28, 20, 0.92);
-    border: 1px solid rgba(190, 242, 100, 0.45);
-    color: #f7fee7;
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.22s ease, transform 0.22s ease;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
-    text-align: center;
-    max-width: 92vw;
-  }
-  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    /* Analog Virtual & Tombol Aksi Mobile */
+    #joystickZone {
+      position: fixed; bottom: 86px; left: 18px; width: 116px; height: 116px;
+      border-radius: 50%; background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.22);
+      z-index: 12; touch-action: none;
+    }
+    #joystickKnob {
+      position: absolute; top: 36px; left: 36px; width: 40px; height: 40px;
+      border-radius: 50%; background: rgba(163, 230, 53, 0.85);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    #mobileActions {
+      position: fixed; bottom: 92px; right: 18px;
+      display: flex; flex-direction: column; gap: 10px; z-index: 12;
+    }
+    .act-btn {
+      width: 58px; height: 58px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.3);
+      background: rgba(34, 62, 42, 0.9); color: #fff;
+      font-weight: 700; font-size: 12px; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+    .act-btn:active { transform: scale(0.94); }
 
-  #hotbarWrap {
-    position: fixed;
-    bottom: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 25;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    max-width: 96vw;
-  }
-  #contextHint {
-    background: rgba(14, 27, 19, 0.86);
-    border: 1px solid rgba(255,255,255,0.16);
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 11.5px;
-    color: #e2f1d8;
-    text-align: center;
-    backdrop-filter: blur(6px);
-  }
-  #hotbar {
-    display: flex;
-    gap: 5px;
-    padding: 6px;
-    border-radius: 16px;
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
-    backdrop-filter: blur(10px);
-    overflow-x: auto;
-    max-width: 96vw;
-  }
-  .slot {
-    min-width: 54px;
-    height: 54px;
-    border-radius: 11px;
-    border: 1px solid rgba(255,255,255,0.14);
-    background: rgba(255,255,255,0.05);
-    color: var(--text);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    position: relative;
-    padding: 3px;
-    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
-  }
-  .slot.selected {
-    background: rgba(155, 225, 93, 0.24);
-    border-color: var(--accent);
-    transform: translateY(-2px);
-    box-shadow: 0 0 0 1px rgba(155, 225, 93, 0.45);
-  }
-  .slot .em { font-size: 18px; line-height: 1.1; }
-  .slot .lbl { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
-  .slot .cnt {
-    position: absolute;
-    top: 2px;
-    right: 4px;
-    font-size: 9.5px;
-    font-weight: 700;
-    color: #fef08a;
-  }
+    /* Modal */
+    #modalOverlay {
+      position: fixed; inset: 0; background: rgba(6, 11, 8, 0.72);
+      display: none; align-items: center; justify-content: center;
+      z-index: 30; padding: 16px;
+    }
+    #modalBox {
+      width: min(94vw, 680px); max-height: 84vh; overflow-y: auto;
+      background: #16221b; border: 1px solid rgba(187, 247, 208, 0.35);
+      border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .close-btn {
+      background: #dc2626; border: none; color: #fff; font-weight: 700;
+      padding: 6px 12px; border-radius: 8px; cursor: pointer;
+    }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+    .card {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .card button {
+      margin-top: auto; padding: 7px; border: none; border-radius: 8px;
+      background: #4ade80; color: #0b1910; font-weight: 700; cursor: pointer;
+    }
+    .card button:disabled { background: #475569; color: #cbd5e1; cursor: not-allowed; }
+    #fullMapCanvas { width: 100%; max-width: 520px; height: auto; border-radius: 14px; border: 2px solid #86efac; display: block; margin: 0 auto; }
 
-  #joyZone {
-    position: fixed;
-    left: 18px;
-    bottom: 84px;
-    width: 112px;
-    height: 112px;
-    border-radius: 50%;
-    background: rgba(16, 31, 23, 0.46);
-    border: 1.5px solid rgba(190, 242, 100, 0.35);
-    z-index: 24;
-    touch-action: none;
-    backdrop-filter: blur(4px);
-  }
-  #joyKnob {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 44px;
-    height: 44px;
-    margin-left: -22px;
-    margin-top: -22px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 32% 30%, #d9f99d, #65a30d);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    pointer-events: none;
-  }
-
-  #camControls {
-    position: fixed;
-    right: 14px;
-    bottom: 88px;
-    z-index: 24;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .cam-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: var(--panel-bg);
-    border: 1px solid var(--panel-border);
-    color: var(--text);
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-    backdrop-filter: blur(8px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .cam-btn:active { transform: scale(0.95); }
-
-  #miniGameOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 60;
-    background: rgba(8, 16, 12, 0.72);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    backdrop-filter: blur(5px);
-  }
-  #miniGameOverlay.open { display: flex; }
-  .mg-card {
-    width: min(420px, 95vw);
-    background: #14261c;
-    border: 1px solid rgba(190, 242, 100, 0.38);
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 18px 42px rgba(0,0,0,0.55);
-    text-align: center;
-  }
-  .mg-title { font-size: 17px; font-weight: 800; margin-bottom: 4px; color: #ecfccb; }
-  .mg-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
-  .timing-track {
-    position: relative;
-    width: 100%;
-    height: 28px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.18);
-    overflow: hidden;
-    margin-bottom: 14px;
-  }
-  .timing-zone {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    background: linear-gradient(90deg, rgba(132,204,22,0.45), rgba(250,204,21,0.68), rgba(132,204,22,0.45));
-    border-left: 2px solid #fef08a;
-    border-right: 2px solid #fef08a;
-  }
-  .timing-marker {
-    position: absolute;
-    top: -2px;
-    bottom: -2px;
-    width: 8px;
-    border-radius: 999px;
-    background: #ffffff;
-    box-shadow: 0 0 10px #ffffff;
-    left: 0%;
-  }
-  .mg-actions { display: flex; gap: 8px; justify-content: center; }
-  .btn-primary {
-    background: linear-gradient(135deg, #84cc16, #4d7c0f);
-    color: #0b160a;
-    border: none;
-    border-radius: 12px;
-    padding: 10px 18px;
-    font-weight: 800;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .btn-secondary {
-    background: rgba(255,255,255,0.09);
-    color: var(--text);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 12px;
-    padding: 10px 14px;
-    font-weight: 700;
-    font-size: 12.5px;
-    cursor: pointer;
-  }
-
-  #modalBackdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: rgba(7, 14, 10, 0.72);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 14px;
-    backdrop-filter: blur(5px);
-  }
-  #modalBackdrop.open { display: flex; }
-  .modal-box {
-    width: min(560px, 95vw);
-    max-height: 82vh;
-    overflow-y: auto;
-    background: #13241a;
-    border: 1px solid rgba(190, 242, 100, 0.34);
-    border-radius: 20px;
-    padding: 18px;
-    box-shadow: 0 20px 48px rgba(0,0,0,0.6);
-  }
-  .modal-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .modal-title { font-size: 17px; font-weight: 800; color: #ecfccb; }
-  .row-card {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 13px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
-    margin-bottom: 8px;
-    font-size: 12.5px;
-  }
-  .row-card strong { color: #f7fee7; display: block; font-size: 13px; }
-  .row-card small { color: var(--muted); display: block; }
-  .small-btn {
-    background: rgba(132, 204, 22, 0.22);
-    border: 1px solid rgba(190, 242, 100, 0.45);
-    color: #ecfccb;
-    border-radius: 10px;
-    padding: 6px 10px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .small-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-
-  #pwaBanner {
-    position: fixed;
-    bottom: 82px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 55;
-    background: rgba(15, 23, 42, 0.95);
-    border: 1px solid rgba(125, 211, 252, 0.5);
-    color: #e0f2fe;
-    padding: 8px 14px;
-    border-radius: 14px;
-    font-size: 12px;
-    display: none;
-    align-items: center;
-    gap: 10px;
-    box-shadow: 0 10px 26px rgba(0,0,0,0.45);
-  }
-  #pwaBanner.show { display: inline-flex; }
-
-  @media (max-width: 720px) {
-    #topBar { left: 12px; top: 54px; }
-    #joyZone { width: 98px; height: 98px; bottom: 86px; left: 12px; }
-    #camControls { bottom: 88px; right: 10px; }
-    .cam-btn { width: 38px; height: 38px; font-size: 14px; }
-    .slot { min-width: 48px; height: 50px; }
-  }
-</style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    /* Toast Notifikasi */
+    #toastWrap {
+      position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; gap: 6px; z-index: 25; pointer-events: none;
+    }
+    .toast {
+      background: rgba(14, 24, 18, 0.94); border-left: 4px solid #4ade80;
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
+  </style>
 </head>
 <body>
-  <button id="zanvoraBackBtn" type="button" aria-label="Kembali ke Zanvora Studio">← Zanvora Studio</button>
-
-  <div id="topBar">
-    <div class="hud-group">
-      <div class="pill" id="hudDate">📅 Hari 1 · Musim Semi</div>
-      <div class="pill" id="hudClock">🕒 06:00 · Cerah</div>
-      <div class="pill gold" id="hudGold">🪙 500G</div>
-      <div class="pill" id="hudEnergy">⚡ 100/100</div>
-      <div class="pill buff" id="hudMount" style="display:none;">🐎 Menunggang Kuda</div>
-      <div class="pill buff" id="hudBuff" style="display:none;">🏃 Buff Aktif</div>
-    </div>
-    <div class="hud-group">
-      <button class="icon-btn" id="btnMount">🐎 Kuda</button>
-      <button class="icon-btn" id="btnShop">🛒 Toko</button>
-      <button class="icon-btn" id="btnCook">🍳 Dapur</button>
-      <button class="icon-btn" id="btnSocial">💚 Warga</button>
-      <button class="icon-btn" id="btnUpgrade">🏡 Perluasan</button>
-      <button class="icon-btn" id="btnFestival">🎪 Festival</button>
-      <button class="icon-btn" id="btnSleep">🌙 Tidur</button>
-      <button class="icon-btn" id="btnAudio">🔊 Suara</button>
-    </div>
-  </div>
-
-  <div id="toast"></div>
-
-  <div id="pwaBanner">
-    <span>Pembaruan Lembah Harmoni 3D tersedia.</span>
-    <button class="small-btn" id="btnReloadSw">Muat Ulang</button>
-  </div>
-
-  <div id="joyZone"><div id="joyKnob"></div></div>
-
-  <div id="camControls">
-    <button class="cam-btn" id="camRotL" title="Putar Kamera Kiri">↺</button>
-    <button class="cam-btn" id="camRotR" title="Putar Kamera Kanan">↻</button>
-    <button class="cam-btn" id="camZoomIn" title="Perdekat Kamera">+</button>
-    <button class="cam-btn" id="camZoomOut" title="Jauhkan Kamera">−</button>
-  </div>
-
-  <div id="hotbarWrap">
-    <div id="contextHint">WASD / Joystick gerak · Klik/Ketuk tanah atau tekan Spasi/E untuk aksi · F/Klik kanan putar kamera</div>
-    <div id="hotbar"></div>
-  </div>
-
-  <div id="miniGameOverlay">
-    <div class="mg-card">
-      <div class="mg-title" id="mgTitle">Mini-Game</div>
-      <div class="mg-sub" id="mgSub">Tekan Tahan / Tangkap saat penanda masuk zona hijau-emas!</div>
-      <div class="timing-track">
-        <div class="timing-zone" id="mgZone" style="left: 36%; width: 28%;"></div>
-        <div class="timing-marker" id="mgMarker"></div>
-      </div>
-      <div class="mg-actions">
-        <button class="btn-primary" id="mgActionBtn">Tahan / Tangkap!</button>
-        <button class="btn-secondary" id="mgCancelBtn">Batal</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modalBackdrop">
-    <div class="modal-box">
-      <div class="modal-head">
-        <div class="modal-title" id="modalTitle">Panel</div>
-        <button class="small-btn" id="modalCloseBtn">✕ Tutup</button>
-      </div>
-      <div id="modalBody"></div>
-    </div>
-  </div>
-
   <canvas id="gameCanvas"></canvas>
 
-<script>
-(() => {
-  const PORTAL_ORIGIN = "https://fauzanhw.github.io";
-  const GAME_ID = "lembah-harmoni-3d";
-  const SAVE_KEY = "lembah_harmoni_3d_save_v3";
+  <!-- HUD Atas -->
+  <div id="hudTop">
+    <div class="panel">
+      <div class="stat-row">
+        <span class="badge" id="hudDate">Musim Semi • Hari 1</span>
+        <span class="badge" id="hudClock">06:00 • Cerah</span>
+        <span class="badge" id="hudGold">💰 500 G</span>
+        <span class="badge">⚡ <div class="bar-wrap"><div class="bar-fill" id="staminaBar" style="width:100%"></div></div></span>
+        <span class="badge" id="hudPet">🐶 Piko: Senang</span>
+      </div>
+      <div class="event-banner" id="hudEvent">📅 Event Hari Ini: Hari Pembukaan Lembah Harmoni (+20% Harga Jual)</div>
+      <div class="stat-row" style="margin-top:8px;">
+        <button class="tool-btn" style="min-width:auto;padding:5px 9px;" onclick="openModal('bag')">🎒 Tas</button>
+        <button class="tool-btn" style="min-width:auto;padding:5px 9px;" onclick="openModal('quests')">📜 Misi</button>
+        <button class="tool-btn" style="min-width:auto;padding:5px 9px;" onclick="openModal('calendar')">🗓️ Kalender</button>
+        <button class="tool-btn" style="min-width:auto;padding:5px 9px;" onclick="openModal('fullmap')">🗺️ Peta HD</button>
+        <button class="tool-btn" style="min-width:auto;padding:5px 9px;" onclick="saveGame(true)">💾 Simpan</button>
+      </div>
+    </div>
 
-  const SEASONS = ["Semi", "Panas", "Gugur", "Dingin"];
-  const DAYS_PER_SEASON = 14;
-  const FESTIVALS = {
-    "Semi-7": { name: "Festival Bunga Lembah", bonus: "Bibit & hadiah warga memberi +1 hati ekstra hari ini!" },
-    "Semi-14": { name: "Pesta Panen Awal Musim", bonus: "Hasil panen tanaman Semi bernilai +25% hari ini!" },
-    "Panas-7": { name: "Festival Lampion Sungai", bonus: "Memancing memberi bonus hasil & skor kualitas!" },
-    "Panas-14": { name: "Pesta Matahari Lembah", bonus: "Pemulihan energi saat makan & berendam meningkat!" },
-    "Gugur-7": { name: "Festival Daun Emas", bonus: "Kayu Gaharu & hasil panen Gugur bernilai +25%!" },
-    "Gugur-14": { name: "Pesta Panen Raya Gugur", bonus: "Semua harga jual hasil kebun & ternak +20%!" },
-    "Dingin-7": { name: "Festival Salju & Hangat", bonus: "Berendam di Pemandian Air Panas memulihkan energi penuh!" },
-    "Dingin-14": { name: "Pesta Cahaya Akhir Tahun", bonus: "Bonus +300G perayaan akhir siklus musim!" }
-  };
+    <div class="panel" id="minimapBox">
+      <canvas id="minimapCanvas" width="280" height="280" title="Klik untuk Peta Besar HD" onclick="openModal('fullmap')"></canvas>
+      <div class="minimap-caption" id="zoneLabel">📍 Area: Halaman Rumah</div>
+    </div>
+  </div>
 
-  const CROPS = {
-    turnip:     { id: "turnip",     name: "Lobak Putih",   seedName: "Bibit Lobak",     seasons: ["Semi"],              days: 3, seedPrice: 30,  sellPrice: 85,  color: 0xf8fafc, leaf: 0x4ade80 },
-    strawberry: { id: "strawberry", name: "Stroberi Manis",  seedName: "Bibit Stroberi",  seasons: ["Semi", "Panas"],     days: 4, seedPrice: 60,  sellPrice: 155, color: 0xf43f5e, leaf: 0x22c55e },
-    corn:       { id: "corn",       name: "Jagung Emas",     seedName: "Bibit Jagung",    seasons: ["Panas", "Gugur"],    days: 4, seedPrice: 55,  sellPrice: 145, color: 0xfacc15, leaf: 0x65a30d },
-    melon:      { id: "melon",      name: "Melon Lembah",    seedName: "Bibit Melon",     seasons: ["Panas"],             days: 5, seedPrice: 95,  sellPrice: 245, color: 0x84cc16, leaf: 0x16a34a },
-    pumpkin:    { id: "pumpkin",    name: "Labu Gugur",      seedName: "Bibit Labu",      seasons: ["Gugur"],             days: 5, seedPrice: 80,  sellPrice: 215, color: 0xf97316, leaf: 0x15803d },
-    yam:        { id: "yam",        name: "Ubi Madu",        seedName: "Bibit Ubi Madu",  seasons: ["Gugur", "Dingin"],   days: 4, seedPrice: 65,  sellPrice: 165, color: 0xd97706, leaf: 0x4d7c0f },
-    winter_root:{ id: "winter_root",name: "Akar Embun",      seedName: "Bibit Akar Embun",seasons: ["Dingin"],            days: 4, seedPrice: 75,  sellPrice: 195, color: 0x38bdf8, leaf: 0x7dd3fc }
-  };
+  <div id="toastWrap"></div>
 
-  const RECIPES = [
-    { id: "salad_lembah", name: "Salad Segar Lembah", desc: "+35 Energi · Harga jual 140G", ing: { turnip: 1 }, energy: 35, price: 140, buff: null },
-    { id: "sup_jagung",   name: "Sup Jagung Krim",     desc: "+55 Energi · Buff Lari Cepat", ing: { corn: 1, milk: 1 }, energy: 55, price: 260, buff: { speed: 1.32, minutes: 90, label: "⚡ Lari Cepat" } },
-    { id: "pai_stroberi", name: "Pai Stroberi Hangat", desc: "+50 Energi · Harga jual 290G", ing: { strawberry: 1, egg: 1 }, energy: 50, price: 290, buff: null },
-    { id: "gulai_labu",   name: "Gulai Labu Rempah",   desc: "+75 Energi · Buff Hemat Energi", ing: { pumpkin: 1, gaharu: 1 }, energy: 75, price: 420, buff: { energySave: 0.5, minutes: 120, label: "🌿 Hemat Energi" } },
-    { id: "roti_keju",    name: "Roti Keju Panggang",  desc: "+85 Energi · Buff Lari & Hemat", ing: { cheese: 1, yam: 1 }, energy: 85, price: 540, buff: { speed: 1.28, energySave: 0.5, minutes: 120, label: "👑 Bugar Paripurna" } }
-  ];
+  <!-- Joystick & Aksi -->
+  <div id="joystickZone"><div id="joystickKnob"></div></div>
+  <div id="mobileActions">
+    <button class="act-btn" id="btnInteract" onclick="triggerInteract()">INTERAKSI<br>[E]</button>
+    <button class="act-btn" id="btnUseTool" onclick="triggerToolAction()">ALAT<br>[SPACE]</button>
+  </div>
 
-  const VILLAGERS = [
-    { id: "sari", name: "Bu Sari", role: "Pengelola Toko & Benih", fav: ["strawberry", "cheese"], x: 11, z: -7, color: 0xf472b6, hair: 0x5c2d16 },
-    { id: "budi", name: "Pak Budi", role: "Sesepuh & Ahli Kayu/Tambang", fav: ["gaharu", "gold_ore", "sup_jagung"], x: -13, z: -12, color: 0x60a5fa, hair: 0xd1d5db },
-    { id: "maya", name: "Maya", role: "Pemancing & Koki Desa", fav: ["fish", "pai_stroberi"], x: 13, z: 12, color: 0xfbbf24, hair: 0x3b1d0e },
-    { id: "raka", name: "Raka", role: "Pawang Kuda & Ternak", fav: ["melon", "mayo", "roti_keju"], x: -10, z: 10, color: 0x34d399, hair: 0x1f2937 }
-  ];
+  <!-- Toolbar Bawah -->
+  <div id="hudBottom">
+    <div id="contextPrompt">Tekan [E] untuk berinteraksi</div>
+    <div class="toolbar" id="toolbar"></div>
+  </div>
 
-  const ITEMS_META = {
-    hoe:        { name: "Cangkul",        em: "⛏️", cat: "tool" },
-    watering:   { name: "Gembor Air",     em: "🚿", cat: "tool" },
-    sickle:     { name: "Sabit/Tebang",   em: "🪓", cat: "tool" },
-    rod:        { name: "Pancingan",      em: "🎣", cat: "tool" },
-    whistle:    { name: "Peluit Kuda",    em: "🐎", cat: "tool" },
-    seed_turnip:{ name: "Bibit Lobak",    em: "🌱", cat: "seed", crop: "turnip" },
-    seed_strawberry:{ name: "Bibit Stroberi", em: "🍓", cat: "seed", crop: "strawberry" },
-    seed_corn:  { name: "Bibit Jagung",   em: "🌽", cat: "seed", crop: "corn" },
-    seed_melon: { name: "Bibit Melon",    em: "🍈", cat: "seed", crop: "melon" },
-    seed_pumpkin:{ name: "Bibit Labu",    em: "🎃", cat: "seed", crop: "pumpkin" },
-    seed_yam:   { name: "Bibit Ubi Madu", em: "🍠", cat: "seed", crop: "yam" },
-    seed_winter_root:{ name: "Bibit Akar Embun", em: "❄️", cat: "seed", crop: "winter_root" },
-    turnip:     { name: "Lobak Putih",    em: "🥬", cat: "produce", sell: 85 },
-    strawberry: { name: "Stroberi Manis", em: "🍓", cat: "produce", sell: 155 },
-    corn:       { name: "Jagung Emas",    em: "🌽", cat: "produce", sell: 145 },
-    melon:      { name: "Melon Lembah",   em: "🍈", cat: "produce", sell: 245 },
-    pumpkin:    { name: "Labu Gugur",     em: "🎃", cat: "produce", sell: 215 },
-    yam:        { name: "Ubi Madu",       em: "🍠", cat: "produce", sell: 165 },
-    winter_root:{ name: "Akar Embun",     em: "❄️", cat: "produce", sell: 195 },
-    fish:       { name: "Ikan Sungai",    em: "🐟", cat: "produce", sell: 120 },
-    egg:        { name: "Telur Segar",    em: "🥚", cat: "produce", sell: 95 },
-    milk:       { name: "Susu Murni",     em: "🥛", cat: "produce", sell: 140 },
-    cheese:     { name: "Keju Artisan",   em: "🧀", cat: "produce", sell: 270 },
-    mayo:       { name: "Mayones Lembut", em: "🫙", cat: "produce", sell: 230 },
-    gaharu:     { name: "Kayu Gaharu",    em: "🪵", cat: "material", sell: 110 },
-    silver_ore: { name: "Bijih Perak",    em: "🪨", cat: "material", sell: 135 },
-    gold_ore:   { name: "Bijih Emas",     em: "✨", cat: "material", sell: 220 },
-    salad_lembah:{ name: "Salad Segar",   em: "🥗", cat: "food", sell: 140, energy: 35 },
-    sup_jagung: { name: "Sup Jagung",     em: "🍲", cat: "food", sell: 260, energy: 55 },
-    pai_stroberi:{ name: "Pai Stroberi",  em: "🥧", cat: "food", sell: 290, energy: 50 },
-    gulai_labu: { name: "Gulai Labu",     em: "🍛", cat: "food", sell: 420, energy: 75 },
-    roti_keju:  { name: "Roti Keju",      em: "🥪", cat: "food", sell: 540, energy: 85 }
-  };
+  <!-- Modal Universal -->
+  <div id="modalOverlay" onclick="if(event.target===this) closeModal()">
+    <div id="modalBox">
+      <div class="modal-header">
+        <h3 id="modalTitle">Menu</h3>
+        <button class="close-btn" onclick="closeModal()">Tutup</button>
+      </div>
+      <div id="modalContent"></div>
+    </div>
+  </div>
 
-  function getSeasonInfo(totalDay) {
-    const d = Math.max(1, Number(totalDay) || 1);
-    const idx = Math.floor((d - 1) / DAYS_PER_SEASON) % SEASONS.length;
-    const dayInSeason = ((d - 1) % DAYS_PER_SEASON) + 1;
-    const season = SEASONS[idx];
-    const festival = FESTIVALS[`${season}-${dayInSeason}`] || null;
-    return { season, dayInSeason, festival };
-  }
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI & MIGRASI SAVE DATA OTOMATIS (PRESERVASI PROGRES LAMA)
+    // =========================================================================
+    const SAVE_KEY = 'lembah_harmoni_3d_save_v3';
+    const LEGACY_KEYS = ['lembah_harmoni_3d_save_v2', 'lembah_harmoni_3d_save_v1', 'lembah_harmoni_save'];
 
-  function defaultState() {
-    return {
-      day: 1,
-      minutesOfDay: 360, // 06:00
-      weather: "Cerah",
-      gold: 500,
-      energy: 100,
-      maxEnergy: 100,
-      houseLv: 1,
-      barnLv: 1,
-      toolLv: 1,
-      sprinklerUnlocked: false,
-      makerUnlocked: false,
-      horseMounted: false,
-      horsePos: { x: 6.5, z: 7.5 },
-      playerPos: { x: 0, z: 3.5 },
-      buff: null,
-      inventory: {
-        hoe: 1, watering: 1, sickle: 1, rod: 1, whistle: 1,
-        seed_turnip: 5, seed_strawberry: 2,
-        fish: 1, egg: 1, milk: 1, gaharu: 2, silver_ore: 1
-      },
-      selectedSlot: 0,
-      plots: {}, // key "gx,gz" -> { tilled, watered, cropId, daysGrown }
-      animals: [
-        { id: "a1", type: "chicken", name: "Koko", x: -7.5, z: 4.5, fed: false, produced: false },
-        { id: "a2", type: "cow",     name: "Mumu", x: -8.8, z: 6.2, fed: false, produced: false }
-      ],
-      nodes: [
-        { id: "n1", kind: "tree", x: -16, z: -15, hp: 3, regenDay: 0 },
-        { id: "n2", kind: "tree", x: -12, z: -18, hp: 3, regenDay: 0 },
-        { id: "n3", kind: "tree", x: -18, z: -10, hp: 3, regenDay: 0 },
-        { id: "n4", kind: "ore_silver", x: -5, z: -18, hp: 3, regenDay: 0 },
-        { id: "n5", kind: "ore_gold",   x: 2,  z: -19, hp: 4, regenDay: 0 },
-        { id: "n6", kind: "ore_silver", x: 7,  z: -17, hp: 3, regenDay: 0 }
-      ],
-      affection: { sari: 1, budi: 1, maya: 1, raka: 1 },
-      giftedToday: {},
-      festivalClaimedDay: 0
+    const SEASONS = ['Musim Semi', 'Musim Panas', 'Musim Gugur', 'Musim Dingin'];
+    const FESTIVALS = [
+      { season: 0, day: 1, name: 'Hari Pembukaan Lembah', bonusSell: 1.2, desc: 'Harga jual hasil panen & olahan naik 20%!' },
+      { season: 0, day: 7, name: 'Festival Bunga & Madu', bonusSell: 1.35, desc: 'Madu & selai bernilai +35% di kotak jual!' },
+      { season: 1, day: 5, name: 'Lomba Memancing Sungai', bonusSell: 1.3, desc: 'Ikan tangkapan terjual +30% lebih mahal!' },
+      { season: 2, day: 10, name: 'Pesta Panen Raya', bonusSell: 1.4, desc: 'Semua hasil bumi mendapat bonus +40%!' },
+      { season: 3, day: 14, name: 'Malam Lentera Hangat', bonusSell: 1.25, desc: 'Pemandian air panas memulihkan stamina 2x lebih cepat!' }
+    ];
+
+    const ITEMS_META = {
+      seed_turnip: { name: 'Benih Lobak', cat: 'seed', buy: 25, sell: 12, growDays: 2, crop: 'turnip', color: 0xf8fafc },
+      seed_corn: { name: 'Benih Jagung', cat: 'seed', buy: 45, sell: 20, growDays: 3, crop: 'corn', color: 0xfacc15 },
+      seed_berry: { name: 'Benih Stroberi', cat: 'seed', buy: 65, sell: 30, growDays: 4, crop: 'berry', color: 0xf43f5e },
+      seed_wheat: { name: 'Benih Gandum', cat: 'seed', buy: 35, sell: 15, growDays: 3, crop: 'wheat', color: 0xeab308 },
+      turnip: { name: 'Lobak Segar', cat: 'crop', sell: 65 },
+      corn: { name: 'Jagung Manis', cat: 'crop', sell: 115 },
+      berry: { name: 'Stroberi Merah', cat: 'crop', sell: 165 },
+      wheat: { name: 'Gandum Emas', cat: 'crop', sell: 85 },
+      egg: { name: 'Telur Ayam', cat: 'animal', sell: 70 },
+      milk: { name: 'Susu Sapi', cat: 'animal', sell: 120 },
+      fish: { name: 'Ikan Sungai', cat: 'fish', sell: 95 },
+      wood: { name: 'Kayu Gelondong', cat: 'mat', sell: 30 },
+      stone: { name: 'Batu Tambang', cat: 'mat', sell: 35 },
+      ore: { name: 'Bijih Besi', cat: 'mat', sell: 90 },
+      berry_wild: { name: 'Beri Hutan', cat: 'forage', sell: 45 },
+      herb: { name: 'Herba Pegunungan', cat: 'forage', sell: 55 },
+      honey: { name: 'Madu Artisan', cat: 'artisan', sell: 210 },
+      jam: { name: 'Selai Stroberi', cat: 'artisan', sell: 340 },
+      flour: { name: 'Tepung Halus', cat: 'artisan', sell: 180 },
+      stew: { name: 'Sup Hangat Panen', cat: 'food', sell: 260, stamina: 65 }
     };
-  }
 
-  function loadState() {
-    const base = defaultState();
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return base;
-      const parsed = JSON.parse(raw);
+    const TOOLS_LIST = [
+      { id: 'hoe', name: 'Cangkul', icon: '⛏️' },
+      { id: 'water', name: 'Penyiram', icon: '💧' },
+      { id: 'seed_turnip', name: 'Lobak', icon: '🌱' },
+      { id: 'seed_corn', name: 'Jagung', icon: '🌽' },
+      { id: 'seed_berry', name: 'Stroberi', icon: '🍓' },
+      { id: 'seed_wheat', name: 'Gandum', icon: '🌾' },
+      { id: 'sickle', name: 'Panen', icon: '🧺' },
+      { id: 'axe', name: 'Kapak', icon: '🪓' },
+      { id: 'pickaxe', name: 'Beliung', icon: '🔨' },
+      { id: 'rod', name: 'Pancing', icon: '🎣' }
+    ];
+
+    function createDefaultState() {
+      const farm = [];
+      for (let r = 0; r < 10; r++) {
+        for (let c = 0; c < 10; c++) {
+          farm.push({ r, c, tilled: false, watered: false, crop: null, stage: 0, days: 0 });
+        }
+      }
       return {
-        ...base,
-        ...parsed,
-        inventory: { ...base.inventory, ...(parsed.inventory || {}) },
-        affection: { ...base.affection, ...(parsed.affection || {}) },
-        giftedToday: { ...(parsed.giftedToday || {}) }
+        version: 3,
+        gold: 500,
+        day: 1,
+        season: 0,
+        timeMinutes: 360, // 06:00
+        weather: 'Cerah',
+        stamina: 100,
+        maxStamina: 100,
+        selectedTool: 'hoe',
+        toolLevels: { hoe: 1, water: 1, axe: 1, pickaxe: 1, rod: 1 },
+        inventory: {
+          seed_turnip: 6, seed_corn: 4, seed_berry: 2, seed_wheat: 4,
+          wood: 10, stone: 8, ore: 2, berry_wild: 2
+        },
+        farm,
+        animals: {
+          chickens: [
+            { id: 'c1', name: 'Kiko', fed: false, productReady: true },
+            { id: 'c2', name: 'Cici', fed: false, productReady: false }
+          ],
+          cows: [
+            { id: 'm1', name: 'Moli', fed: false, productReady: true }
+          ]
+        },
+        pet: { name: 'Piko', affection: 60, pettedToday: false, fedToday: false },
+        artisan: {
+          beehive: { active: true, daysLeft: 1, ready: false },
+          jamMaker: { active: false, daysLeft: 0, ready: false },
+          mill: { active: false, daysLeft: 0, ready: false }
+        },
+        quests: [
+          { id: 'q1', title: 'Panen 3 Tanaman Kebun', target: 3, progress: 0, reward: 220, claimed: false },
+          { id: 'q2', title: 'Kumpulkan 5 Kayu & 5 Batu', target: 10, progress: 0, reward: 260, claimed: false },
+          { id: 'q3', title: 'Pancing 2 Ikan Sungai', target: 2, progress: 0, reward: 240, claimed: false }
+        ],
+        npcFriendship: { 'Pak Budi (Pandai Besi)': 20, 'Bu Sari (Toko Benih)': 25, 'Raka (Nelayan)': 15 },
+        playerPos: { x: 0, z: 8 }
       };
-    } catch (e) {
-      return base;
     }
-  }
 
-  let state = loadState();
+    function loadAndMigrateState() {
+      const base = createDefaultState();
+      let raw = localStorage.getItem(SAVE_KEY);
+      let migratedFromLegacy = false;
 
-  function saveState() {
-    try {
+      if (!raw) {
+        for (const k of LEGACY_KEYS) {
+          const old = localStorage.getItem(k);
+          if (old) { raw = old; migratedFromLegacy = true; break; }
+        }
+      }
+      if (!raw) return base;
+
+      try {
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...base,
+          ...parsed,
+          toolLevels: { ...base.toolLevels, ...(parsed.toolLevels || {}) },
+          inventory: { ...base.inventory, ...(parsed.inventory || {}) },
+          animals: {
+            chickens: Array.isArray(parsed.animals?.chickens) ? parsed.animals.chickens : base.animals.chickens,
+            cows: Array.isArray(parsed.animals?.cows) ? parsed.animals.cows : base.animals.cows
+          },
+          pet: { ...base.pet, ...(parsed.pet || {}) },
+          artisan: {
+            beehive: { ...base.artisan.beehive, ...(parsed.artisan?.beehive || {}) },
+            jamMaker: { ...base.artisan.jamMaker, ...(parsed.artisan?.jamMaker || {}) },
+            mill: { ...base.artisan.mill, ...(parsed.artisan?.mill || {}) }
+          },
+          quests: Array.isArray(parsed.quests) && parsed.quests.length ? parsed.quests : base.quests,
+          npcFriendship: { ...base.npcFriendship, ...(parsed.npcFriendship || {}) },
+          playerPos: parsed.playerPos || base.playerPos,
+          version: 3
+        };
+        if (!Array.isArray(merged.farm) || merged.farm.length !== 100) merged.farm = base.farm;
+        if (migratedFromLegacy) {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(merged));
+          setTimeout(() => showToast('✅ Progres lama berhasil dimigrasi ke Versi HD!'), 600);
+        }
+        return merged;
+      } catch (e) {
+        return base;
+      }
+    }
+
+    let state = loadAndMigrateState();
+
+    function saveGame(manual = false) {
+      state.playerPos = { x: Number(playerGroup.position.x.toFixed(2)), z: Number(playerGroup.position.z.toFixed(2)) };
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    } catch (e) {}
-  }
-
-  // Web Audio API procedural sound effects
-  let audioCtx = null;
-  let audioEnabled = true;
-  function playTone(freq, type = "sine", duration = 0.14, gainVal = 0.08, delay = 0) {
-    if (!audioEnabled) return;
-    try {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) audioCtx = new AC();
-      }
-      if (!audioCtx) return;
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const now = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
-    } catch (e) {}
-  }
-  const sfx = {
-    step: () => playTone(165 + Math.random() * 25, "triangle", 0.05, 0.025),
-    till: () => playTone(135, "sawtooth", 0.11, 0.055),
-    water: () => playTone(520, "sine", 0.13, 0.05),
-    harvest: () => { playTone(587, "triangle", 0.12, 0.07, 0); playTone(784, "triangle", 0.16, 0.07, 0.08); },
-    hit: () => playTone(110, "square", 0.12, 0.06),
-    coin: () => { playTone(988, "sine", 0.1, 0.07, 0); playTone(1318, "sine", 0.16, 0.07, 0.07); },
-    whistle: () => { playTone(880, "sine", 0.11, 0.06, 0); playTone(1174, "sine", 0.18, 0.06, 0.1); }
-  };
-
-  // Zanvora Studio Bridge
-  function postToPortal(type, payload = {}) {
-    try {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({
-          source: "ZANVORA_GAME",
-          gameId: GAME_ID,
-          type,
-          payload
-        }, PORTAL_ORIGIN);
-      }
-      if (window.opener && !window.opener.closed) {
-        window.opener.postMessage({
-          source: "ZANVORA_GAME",
-          gameId: GAME_ID,
-          type,
-          payload
-        }, PORTAL_ORIGIN);
-      }
-    } catch (e) {}
-  }
-
-  function buildPortalPayload() {
-    const info = getSeasonInfo(state.day);
-    return {
-      day: state.day,
-      season: info.season,
-      dayInSeason: info.dayInSeason,
-      gold: state.gold,
-      houseLv: state.houseLv,
-      barnLv: state.barnLv
-    };
-  }
-
-  window.ZanvoraBridge = {
-    gameId: GAME_ID,
-    notifyLoaded() {
-      postToPortal("game_loaded", buildPortalPayload());
-    },
-    notifyDayComplete(extra = {}) {
-      postToPortal("day_complete", { ...buildPortalPayload(), ...extra });
-    },
-    syncPortalState(extra = {}) {
-      postToPortal("portal_state", { ...buildPortalPayload(), ...extra });
-    },
-    returnToStudio() {
-      saveState();
-      postToPortal("back_to_portal", buildPortalPayload());
-      if (window.parent && window.parent !== window) {
-        window.location.href = `${PORTAL_ORIGIN}/`;
-      } else {
-        window.location.href = `${PORTAL_ORIGIN}/`;
-      }
+      if (manual) showToast('💾 Progres permainan tersimpan aman!');
     }
-  };
 
-  window.addEventListener("message", (event) => {
-    if (event.origin !== PORTAL_ORIGIN) return;
-    const d = event.data;
-    if (d && d.source === "ZANVORA_PORTAL" && d.type === "request_portal_state") {
-      window.ZanvoraBridge.syncPortalState();
+    function showToast(msg) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
     }
-  });
 
-  document.getElementById("zanvoraBackBtn").addEventListener("click", () => {
-    window.ZanvoraBridge.returnToStudio();
-  });
+    // =========================================================================
+    // 2. TEKSTUR PROSEDURAL HD (CANVAS TEXTURES UNTUK BANGUNAN, JALAN, TANAH)
+    // =========================================================================
+    function createHDTexture(type) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
 
-  // Toast & UI helpers
-  const toastEl = document.getElementById("toast");
-  let toastTimer = null;
-  function showToast(msg) {
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
-  }
+      if (type === 'grass') {
+        ctx.fillStyle = '#3b6e35';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 6500; i++) {
+          const x = Math.random() * 512, y = Math.random() * 512;
+          ctx.fillStyle = i % 3 === 0 ? '#4b8643' : (i % 3 === 1 ? '#2f5a2a' : '#5c994e');
+          ctx.fillRect(x, y, 2, 5);
+        }
+      } else if (type === 'cobble_road') {
+        ctx.fillStyle = '#7c6e5d';
+        ctx.fillRect(0, 0, 512, 512);
+        // Tekstur batu jalanan HD dengan nat dan variasi warna
+        const rows = 8, cols = 8;
+        const cw = 512 / cols, ch = 512 / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const offset = (r % 2) * (cw * 0.45);
+            const x = (c * cw + offset) % 512;
+            const y = r * ch;
+            const shade = 148 + Math.floor(Math.random() * 38);
+            ctx.fillStyle = `rgb(${shade}, ${shade - 8}, ${shade - 18})`;
+            ctx.beginPath();
+            ctx.roundRect(x + 4, y + 4, cw - 8, ch - 8, 12);
+            ctx.fill();
+            ctx.strokeStyle = '#52473b';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+        }
+      } else if (type === 'plaster_wall') {
+        ctx.fillStyle = '#f3ead8';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 3000; i++) {
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(180,160,130,0.12)' : 'rgba(255,255,255,0.16)';
+          ctx.fillRect(Math.random() * 512, Math.random() * 512, 4, 4);
+        }
+        // Balok kayu rangka bangunan Tudor/Pedesaan HD
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(0, 0, 512, 26);
+        ctx.fillRect(0, 486, 512, 26);
+        ctx.fillRect(0, 244, 512, 22);
+        ctx.fillRect(0, 0, 26, 512);
+        ctx.fillRect(486, 0, 26, 512);
+        ctx.fillRect(245, 0, 22, 512);
+      } else if (type === 'roof_tiles') {
+        ctx.fillStyle = '#8b2e24';
+        ctx.fillRect(0, 0, 512, 512);
+        const rows = 12, cols = 10;
+        const rw = 512 / cols, rh = 512 / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = c * rw + ((r % 2) * rw * 0.5);
+            const y = r * rh;
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#a1392d' : '#7b261d';
+            ctx.beginPath();
+            ctx.arc(x, y + rh * 0.5, rw * 0.55, 0, Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#4a140e';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        }
+      } else if (type === 'wood_plank') {
+        ctx.fillStyle = '#784b2a';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let y = 0; y < 512; y += 64) {
+          ctx.fillStyle = (y / 64) % 2 === 0 ? '#85532f' : '#6c4223';
+          ctx.fillRect(0, y, 512, 62);
+          ctx.fillStyle = '#3e2311';
+          ctx.fillRect(0, y + 62, 512, 2);
+        }
+      }
 
-  function getHotbarKeys() {
-    const keys = ["hoe", "watering", "sickle", "rod", "whistle"];
-    for (const k of Object.keys(ITEMS_META)) {
-      if (keys.includes(k)) continue;
-      if ((state.inventory[k] || 0) > 0) keys.push(k);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.anisotropy = 8;
+      return tex;
     }
-    return keys.slice(0, 10);
-  }
 
-  function renderHotbar() {
-    const keys = getHotbarKeys();
-    if (state.selectedSlot >= keys.length) state.selectedSlot = Math.max(0, keys.length - 1);
-    const bar = document.getElementById("hotbar");
-    bar.innerHTML = "";
-    keys.forEach((itemKey, idx) => {
-      const meta = ITEMS_META[itemKey];
-      const cnt = state.inventory[itemKey] || 0;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "slot" + (idx === state.selectedSlot ? " selected" : "");
-      btn.innerHTML = `
-        ${meta.cat !== "tool" ? `<span class="cnt">${cnt}</span>` : ""}
-        <span class="em">${meta.em}</span>
-        <span class="lbl">${meta.name.split(" ")[0]}</span>
-      `;
-      btn.addEventListener("click", () => {
-        state.selectedSlot = idx;
-        renderHotbar();
-        updateContextHint();
-      });
-      bar.appendChild(btn);
+    // =========================================================================
+    // 3. SETUP THREE.JS SCENE, RENDERER HD & PENCAHAYAAN DINAMIS
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x8ecae6);
+    scene.fog = new THREE.FogExp2(0x9bd1e5, 0.0068);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 260);
+    camera.position.set(0, 17, 22);
+
+    const hemiLight = new THREE.HemisphereLight(0xdff4ff, 0x3b5e36, 0.72);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff5db, 1.35);
+    sunLight.position.set(28, 42, 22);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 5;
+    sunLight.shadow.camera.far = 130;
+    const d = 48;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    const texGrass = createHDTexture('grass'); texGrass.repeat.set(28, 28);
+    const texRoad = createHDTexture('cobble_road');
+    const texWall = createHDTexture('plaster_wall');
+    const texRoof = createHDTexture('roof_tiles');
+    const texWood = createHDTexture('wood_plank');
+
+    // Tanah Utama
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 140),
+      new THREE.MeshStandardMaterial({ map: texGrass, roughness: 0.88 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // =========================================================================
+    // 4. JALANAN HD BERBATU & TEPIAN TROTOAR JELAS
+    // =========================================================================
+    const ROAD_SEGMENTS = [
+      { x: 0, z: 12, w: 4.4, d: 28, label: 'Jalan Utama Rumah' },
+      { x: -12, z: 2, w: 28, d: 4.2, label: 'Jalan Kebun & Kandang' },
+      { x: 14, z: 2, w: 32, d: 4.4, label: 'Jalan Desa & Toko' },
+      { x: 24, z: -14, w: 4.2, d: 34, label: 'Jalan Pandai Besi & Pemandian' },
+      { x: -24, z: -14, w: 4.2, d: 32, label: 'Jalur Hutan & Tambang' },
+      { x: 0, z: 26, w: 46, d: 4.2, label: 'Tepi Sungai Selatan' }
+    ];
+
+    const streetLamps = [];
+    ROAD_SEGMENTS.forEach(seg => {
+      const roadTexClone = texRoad.clone();
+      roadTexClone.needsUpdate = true;
+      roadTexClone.repeat.set(Math.max(1, Math.round(seg.w / 2.5)), Math.max(1, Math.round(seg.d / 2.5)));
+
+      // Dasar kerikil tepi jalan (lebih lebar sedikit agar jalan sangat tegas)
+      const borderMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(seg.w + 0.7, 0.06, seg.d + 0.7),
+        new THREE.MeshStandardMaterial({ color: 0x5c5346, roughness: 0.95 })
+      );
+      borderMesh.position.set(seg.x, 0.03, seg.z);
+      borderMesh.receiveShadow = true;
+      scene.add(borderMesh);
+
+      // Permukaan batu jalan HD
+      const roadMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(seg.w, 0.09, seg.d),
+        new THREE.MeshStandardMaterial({ map: roadTexClone, roughness: 0.78 })
+      );
+      roadMesh.position.set(seg.x, 0.05, seg.z);
+      roadMesh.receiveShadow = true;
+      scene.add(roadMesh);
     });
-  }
 
-  function getSelectedItemKey() {
-    const keys = getHotbarKeys();
-    return keys[state.selectedSlot] || "hoe";
-  }
-
-  function formatClock(mins) {
-    const total = ((Math.floor(mins) % 1440) + 1440) % 1440;
-    const h = String(Math.floor(total / 60)).padStart(2, "0");
-    const m = String(total % 60).padStart(2, "0");
-    return `${h}:${m}`;
-  }
-
-  function updateHud() {
-    const info = getSeasonInfo(state.day);
-    document.getElementById("hudDate").textContent =
-      `📅 Hari ${state.day} (H-${info.dayInSeason}) · ${info.season}${info.festival ? " · 🎪" : ""}`;
-    document.getElementById("hudClock").textContent = `🕒 ${formatClock(state.minutesOfDay)} · ${state.weather}`;
-    document.getElementById("hudGold").textContent = `🪙 ${state.gold.toLocaleString("id-ID")}G`;
-    document.getElementById("hudEnergy").textContent = `⚡ ${Math.round(state.energy)}/${state.maxEnergy}`;
-
-    const mountPill = document.getElementById("hudMount");
-    mountPill.style.display = state.horseMounted ? "inline-flex" : "none";
-
-    const buffPill = document.getElementById("hudBuff");
-    if (state.buff && state.buff.minutes > 0) {
-      buffPill.style.display = "inline-flex";
-      buffPill.textContent = `${state.buff.label} (${Math.ceil(state.buff.minutes)}m)`;
-    } else {
-      buffPill.style.display = "none";
-    }
-  }
-
-  function updateContextHint() {
-    const sel = getSelectedItemKey();
-    const meta = ITEMS_META[sel];
-    const p = state.playerPos;
-    const dRiver = Math.hypot(p.x - 15.5, p.z - 2);
-    const dSpa = Math.hypot(p.x - (-15.5), p.z - 14.5);
-    const dHouse = Math.hypot(p.x - (-7.5), p.z - (-7.5));
-    const dBarn = Math.hypot(p.x - (-8.5), p.z - 5.5);
-
-    let area = "Kebun & Lembah";
-    if (dRiver < 4.5) area = "Sungai (Pancing)";
-    else if (dSpa < 4.2) area = "Pemandian Air Panas (+Energi)";
-    else if (dHouse < 4.2) area = "Rumah (Tidur & Dapur)";
-    else if (dBarn < 4.5) area = "Kandang Ternak";
-    else if (p.z < -13) area = "Hutan & Tambang Utara";
-
-    document.getElementById("contextHint").textContent =
-      `${area} · Aktif: ${meta.em} ${meta.name} · Klik/Ketuk atau Spasi/E untuk aksi`;
-  }
-
-  function spendEnergy(baseCost) {
-    const mult = (state.buff && state.buff.energySave) ? state.buff.energySave : 1;
-    const cost = Math.max(1, Math.round(baseCost * mult));
-    if (state.energy < cost) {
-      showToast("⚡ Energi habis! Makan masakan, berendam di air panas, atau tidur.");
-      return false;
-    }
-    state.energy = Math.max(0, state.energy - cost);
-    updateHud();
-    return true;
-  }
-
-  // Three.js 3D Scene Setup
-  const canvas = document.getElementById("gameCanvas");
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "default" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-
-  const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x88c9f9);
-  scene.fog = new THREE.FogExp2(0x9bd1f2, 0.014);
-
-  const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 160);
-
-  const hemiLight = new THREE.HemisphereLight(0xdff4ff, 0x3b6e3c, 0.9);
-  scene.add(hemiLight);
-
-  const dirLight = new THREE.DirectionalLight(0xfff5d6, 1.35);
-  dirLight.position.set(18, 28, 16);
-  dirLight.castShadow = true;
-  dirLight.shadow.mapSize.set(1024, 1024);
-  dirLight.shadow.camera.near = 2;
-  dirLight.shadow.camera.far = 85;
-  const dCam = 26;
-  dirLight.shadow.camera.left = -dCam;
-  dirLight.shadow.camera.right = dCam;
-  dirLight.shadow.camera.top = dCam;
-  dirLight.shadow.camera.bottom = -dCam;
-  scene.add(dirLight);
-
-  // Ground, River, Hot Spring, North Quarry/Forest
-  const groundMat = new THREE.MeshStandardMaterial({ color: 0x56a348, roughness: 0.9 });
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(86, 86), groundMat);
-  ground.rotation.x = -Math.PI / 2;
-  ground.receiveShadow = true;
-  scene.add(ground);
-
-  const farmPatch = new THREE.Mesh(
-    new THREE.PlaneGeometry(11.6, 11.6),
-    new THREE.MeshStandardMaterial({ color: 0x7a5230, roughness: 0.95 })
-  );
-  farmPatch.rotation.x = -Math.PI / 2;
-  farmPatch.position.set(0, 0.015, 0);
-  farmPatch.receiveShadow = true;
-  scene.add(farmPatch);
-
-  // River on East
-  const riverMat = new THREE.MeshStandardMaterial({
-    color: 0x2b95d6,
-    roughness: 0.25,
-    metalness: 0.15,
-    transparent: true,
-    opacity: 0.88
-  });
-  const river = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 66), riverMat);
-  river.rotation.x = -Math.PI / 2;
-  river.position.set(16.5, 0.02, 0);
-  river.receiveShadow = true;
-  scene.add(river);
-
-  // Hot Spring on Southwest
-  const spaRim = new THREE.Mesh(
-    new THREE.CylinderGeometry(3.4, 3.7, 0.35, 24),
-    new THREE.MeshStandardMaterial({ color: 0x6b7280, roughness: 0.85 })
-  );
-  spaRim.position.set(-15.5, 0.16, 14.5);
-  spaRim.receiveShadow = true;
-  scene.add(spaRim);
-
-  const spaWater = new THREE.Mesh(
-    new THREE.CircleGeometry(3.1, 24),
-    new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, emissive: 0x0c4a6e, emissiveIntensity: 0.25 })
-  );
-  spaWater.rotation.x = -Math.PI / 2;
-  spaWater.position.set(-15.5, 0.35, 14.5);
-  scene.add(spaWater);
-
-  // Buildings: Farmhouse (NW) & Barn (SW) & Shop Stall (NE)
-  const houseGroup = new THREE.Group();
-  const houseBody = new THREE.Mesh(
-    new THREE.BoxGeometry(5.6, 3.2, 4.8),
-    new THREE.MeshStandardMaterial({ color: 0xf3e5ab, roughness: 0.8 })
-  );
-  houseBody.position.y = 1.6;
-  houseBody.castShadow = true;
-  houseBody.receiveShadow = true;
-  houseGroup.add(houseBody);
-
-  const houseRoof = new THREE.Mesh(
-    new THREE.ConeGeometry(4.4, 2.4, 4),
-    new THREE.MeshStandardMaterial({ color: 0xb93829, roughness: 0.75 })
-  );
-  houseRoof.position.y = 4.35;
-  houseRoof.rotation.y = Math.PI / 4;
-  houseRoof.castShadow = true;
-  houseGroup.add(houseRoof);
-  houseGroup.position.set(-8.5, 0, -8.5);
-  scene.add(houseGroup);
-
-  const barnGroup = new THREE.Group();
-  const barnBody = new THREE.Mesh(
-    new THREE.BoxGeometry(5.8, 3.0, 5.2),
-    new THREE.MeshStandardMaterial({ color: 0xc83e2b, roughness: 0.82 })
-  );
-  barnBody.position.y = 1.5;
-  barnBody.castShadow = true;
-  barnBody.receiveShadow = true;
-  barnGroup.add(barnBody);
-
-  const barnRoof = new THREE.Mesh(
-    new THREE.ConeGeometry(4.6, 2.2, 4),
-    new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.8 })
-  );
-  barnRoof.position.y = 4.05;
-  barnRoof.rotation.y = Math.PI / 4;
-  barnRoof.castShadow = true;
-  barnGroup.add(barnRoof);
-  barnGroup.position.set(-9.5, 0, 5.5);
-  scene.add(barnGroup);
-
-  const shopStall = new THREE.Mesh(
-    new THREE.BoxGeometry(4.2, 2.5, 3.2),
-    new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.8 })
-  );
-  shopStall.position.set(10.5, 1.25, -8.5);
-  shopStall.castShadow = true;
-  scene.add(shopStall);
-
-  // Decorative background trees
-  function addDecorTree(x, z, scale = 1) {
-    const g = new THREE.Group();
-    const trunk = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.28 * scale, 0.38 * scale, 1.8 * scale, 8),
-      new THREE.MeshStandardMaterial({ color: 0x6d4527, roughness: 0.9 })
-    );
-    trunk.position.y = 0.9 * scale;
-    trunk.castShadow = true;
-    g.add(trunk);
-
-    const crown = new THREE.Mesh(
-      new THREE.ConeGeometry(1.55 * scale, 3.2 * scale, 8),
-      new THREE.MeshStandardMaterial({ color: 0x2f7d32, roughness: 0.82 })
-    );
-    crown.position.y = 3.0 * scale;
-    crown.castShadow = true;
-    g.add(crown);
-    g.position.set(x, 0, z);
-    scene.add(g);
-  }
-  [
-    [-22, -6, 1.1], [-22, 4, 0.95], [7, -23, 1.15], [-4, -24, 1.05],
-    [10, 18, 1.0], [-18, -22, 1.2], [22, -16, 1.05]
-  ].forEach(([x, z, s]) => addDecorTree(x, z, s));
-
-  // Plot visuals (10x10 grid from gx -4.5 to +4.5, gz -4.5 to +4.5, step 1.1)
-  const plotMeshes = new Map();
-  const PLOT_STEP = 1.12;
-  function plotKey(gx, gz) { return `${gx},${gz}`; }
-  function worldToPlot(wx, wz) {
-    const gx = Math.round(wx / PLOT_STEP);
-    const gz = Math.round(wz / PLOT_STEP);
-    if (gx >= -4 && gx <= 4 && gz >= -4 && gz <= 4) return { gx, gz };
-    return null;
-  }
-
-  function syncPlotVisual(gx, gz) {
-    const key = plotKey(gx, gz);
-    const old = plotMeshes.get(key);
-    if (old) {
-      scene.remove(old);
-      plotMeshes.delete(key);
-    }
-    const data = state.plots[key];
-    if (!data) return;
-
-    const group = new THREE.Group();
-    const wx = gx * PLOT_STEP;
-    const wz = gz * PLOT_STEP;
-    group.position.set(wx, 0.02, wz);
-
-    if (data.tilled) {
-      const soil = new THREE.Mesh(
-        new THREE.BoxGeometry(0.98, 0.14, 0.98),
-        new THREE.MeshStandardMaterial({
-          color: data.watered ? 0x3b2310 : 0x6b4222,
-          roughness: 0.95
-        })
-      );
-      soil.position.y = 0.07;
-      soil.receiveShadow = true;
-      group.add(soil);
-    }
-
-    if (data.cropId && CROPS[data.cropId]) {
-      const crop = CROPS[data.cropId];
-      const growthRatio = Math.min(1, (data.daysGrown || 0) / crop.days);
-      const h = 0.2 + growthRatio * 0.68;
-      const r = 0.16 + growthRatio * 0.24;
-      const bodyColor = growthRatio >= 1 ? crop.color : crop.leaf;
-      const plant = new THREE.Mesh(
-        new THREE.SphereGeometry(r, 10, 10),
-        new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.6 })
-      );
-      plant.scale.y = h / Math.max(0.15, r * 2);
-      plant.position.y = 0.14 + (h * 0.5);
-      plant.castShadow = true;
-      group.add(plant);
-    }
-
-    scene.add(group);
-    plotMeshes.set(key, group);
-  }
-
-  function refreshAllPlots() {
-    for (let gx = -4; gx <= 4; gx++) {
-      for (let gz = -4; gz <= 4; gz++) {
-        syncPlotVisual(gx, gz);
-      }
-    }
-  }
-
-  // Harvestable Forest & Quarry Nodes
-  const nodeVisuals = new Map();
-  function syncNodeVisuals() {
-    nodeVisuals.forEach((m) => scene.remove(m));
-    nodeVisuals.clear();
-
-    state.nodes.forEach((n) => {
-      if (n.hp <= 0) return;
+    function addStreetLamp(x, z) {
       const g = new THREE.Group();
-      g.position.set(n.x, 0, n.z);
-
-      if (n.kind === "tree") {
-        const trunk = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.3, 0.4, 2.0, 8),
-          new THREE.MeshStandardMaterial({ color: 0x5c381e })
-        );
-        trunk.position.y = 1.0;
-        trunk.castShadow = true;
-        g.add(trunk);
-
-        const top = new THREE.Mesh(
-          new THREE.ConeGeometry(1.4, 2.6, 8),
-          new THREE.MeshStandardMaterial({ color: 0x1e6b3b })
-        );
-        top.position.y = 3.0;
-        top.castShadow = true;
-        g.add(top);
-      } else {
-        const isGold = n.kind === "ore_gold";
-        const rock = new THREE.Mesh(
-          new THREE.DodecahedronGeometry(0.85, 0),
-          new THREE.MeshStandardMaterial({
-            color: isGold ? 0xf59e0b : 0x94a3b8,
-            metalness: 0.35,
-            roughness: 0.6
-          })
-        );
-        rock.position.y = 0.65;
-        rock.castShadow = true;
-        g.add(rock);
-      }
-
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.16, 3.6, 10),
+        new THREE.MeshStandardMaterial({ color: 0x262b28, metalness: 0.6, roughness: 0.4 })
+      );
+      post.position.y = 1.8; post.castShadow = true;
+      const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.3 });
+      const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 0.42), bulbMat);
+      lantern.position.y = 3.7;
+      const ptLight = new THREE.PointLight(0xffb703, 0, 14);
+      ptLight.position.y = 3.6;
+      g.add(post, lantern, ptLight);
+      g.position.set(x, 0, z);
       scene.add(g);
-      nodeVisuals.set(n.id, g);
-    });
-  }
+      streetLamps.push({ bulbMat, ptLight });
+    }
+    [[-2.6, 6], [2.6, 18], [14, 4.6], [26.5, -6], [-21.5, -8], [10, 23.5]].forEach(([x, z]) => addStreetLamp(x, z));
 
-  // Animals & Horse meshes
-  const animalMeshes = new Map();
-  function syncAnimalMeshes() {
-    animalMeshes.forEach((m) => scene.remove(m));
-    animalMeshes.clear();
+    // =========================================================================
+    // 5. BANGUNAN HD (DENGAN COLLIDER SOLID ANTI-TEMBUS & JENDELA BERCAHAYA)
+    // =========================================================================
+    const colliders = []; // { minX, maxX, minZ, maxZ, name }
+    const interactables = []; // { x, z, radius, type, label, data }
+    const buildingWindows = [];
 
-    state.animals.forEach((a) => {
-      const g = new THREE.Group();
-      const isCow = a.type === "cow";
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(isCow ? 1.25 : 0.72, isCow ? 0.95 : 0.65, isCow ? 0.85 : 0.58),
-        new THREE.MeshStandardMaterial({ color: isCow ? 0xf8fafc : 0xfef08a })
+    function createHDBuilding(opts) {
+      const { x, z, w, h, d, roofColor, name, doorSide = 'south', interactType, interactLabel } = opts;
+      const group = new THREE.Group();
+
+      // Pondasi Batu HD
+      const foundation = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 0.5, 0.55, d + 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x646863, roughness: 0.9 })
       );
-      body.position.y = isCow ? 0.65 : 0.45;
-      body.castShadow = true;
-      g.add(body);
+      foundation.position.y = 0.275;
+      foundation.castShadow = true; foundation.receiveShadow = true;
+      group.add(foundation);
+
+      // Dinding Utama Tudor HD
+      const wall = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ map: texWall, roughness: 0.78 })
+      );
+      wall.position.y = 0.55 + h / 2;
+      wall.castShadow = true; wall.receiveShadow = true;
+      group.add(wall);
+
+      // Atap Prisma / Limas HD
+      const roofGeo = new THREE.ConeGeometry(Math.max(w, d) * 0.78, h * 0.75, 4);
+      const roofMat = new THREE.MeshStandardMaterial({ map: texRoof, color: roofColor || 0xffffff, roughness: 0.65 });
+      const roof = new THREE.Mesh(roofGeo, roofMat);
+      roof.rotation.y = Math.PI / 4;
+      roof.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d));
+      roof.position.y = 0.55 + h + (h * 0.36);
+      roof.castShadow = true;
+      group.add(roof);
+
+      // Cerobong Asap
+      const chimney = new THREE.Mesh(
+        new THREE.BoxGeometry(0.7, 1.8, 0.7),
+        new THREE.MeshStandardMaterial({ color: 0x7c3f36, roughness: 0.85 })
+      );
+      chimney.position.set(w * 0.26, 0.55 + h + h * 0.45, -d * 0.18);
+      chimney.castShadow = true;
+      group.add(chimney);
+
+      // Pintu Kayu HD + Teras
+      const doorW = 1.25, doorH = 2.15;
+      const door = new THREE.Mesh(
+        new THREE.BoxGeometry(doorW, doorH, 0.18),
+        new THREE.MeshStandardMaterial({ map: texWood, roughness: 0.6 })
+      );
+      const porch = new THREE.Mesh(
+        new THREE.BoxGeometry(doorW + 1.1, 0.28, 1.2),
+        new THREE.MeshStandardMaterial({ map: texWood, roughness: 0.8 })
+      );
+      const dz = doorSide === 'south' ? d / 2 : -d / 2;
+      door.position.set(0, 0.55 + doorH / 2, dz + (doorSide === 'south' ? 0.06 : -0.06));
+      porch.position.set(0, 0.14, dz + (doorSide === 'south' ? 0.65 : -0.65));
+      group.add(door, porch);
+
+      // Jendela Kaca Hangat + Kusen
+      const winMat = new THREE.MeshStandardMaterial({
+        color: 0xdbeafe, emissive: 0xfbbf24, emissiveIntensity: 0.15, roughness: 0.2
+      });
+      buildingWindows.push(winMat);
+      [-w * 0.28, w * 0.28].forEach(wx => {
+        if (Math.abs(wx) > 1.1) {
+          const frame = new THREE.Mesh(
+            new THREE.BoxGeometry(1.05, 1.05, 0.16),
+            new THREE.MeshStandardMaterial({ color: 0x4a2e19 })
+          );
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.2), winMat);
+          frame.position.set(wx, 0.55 + h * 0.55, dz + (doorSide === 'south' ? 0.05 : -0.05));
+          glass.position.copy(frame.position);
+          group.add(frame, glass);
+        }
+      });
+
+      // Papan Nama Bangunan 3D
+      const signCanvas = document.createElement('canvas');
+      signCanvas.width = 512; signCanvas.height = 128;
+      const sctx = signCanvas.getContext('2d');
+      sctx.fillStyle = '#2b1b10'; sctx.fillRect(0, 0, 512, 128);
+      sctx.strokeStyle = '#eab308'; sctx.lineWidth = 8; sctx.strokeRect(6, 6, 500, 116);
+      sctx.fillStyle = '#fef9c3'; sctx.font = 'bold 40px sans-serif'; sctx.textAlign = 'center';
+      sctx.fillText(name, 256, 78);
+      const signTex = new THREE.CanvasTexture(signCanvas);
+      const signBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(2.8, 0.7, 0.14),
+        new THREE.MeshStandardMaterial({ map: signTex })
+      );
+      signBoard.position.set(0, 0.55 + h - 0.1, dz + (doorSide === 'south' ? 0.25 : -0.25));
+      group.add(signBoard);
+
+      group.position.set(x, 0, z);
+      scene.add(group);
+
+      // Collider solid presisi (mencegah karakter menembus bangunan)
+      colliders.push({
+        minX: x - w / 2 - 0.35,
+        maxX: x + w / 2 + 0.35,
+        minZ: z - d / 2 - 0.35,
+        maxZ: z + d / 2 + 0.35,
+        name
+      });
+
+      if (interactType) {
+        interactables.push({
+          x,
+          z: z + (doorSide === 'south' ? d / 2 + 1.5 : -d / 2 - 1.5),
+          radius: 2.3,
+          type: interactType,
+          label: interactLabel || name
+        });
+      }
+    }
+
+    // Penempatan Bangunan Utama di Peta
+    createHDBuilding({
+      x: 0, z: -3, w: 6.4, h: 3.4, d: 5.2, roofColor: 0xd97706,
+      name: 'Rumah Pemain', interactType: 'house', interactLabel: 'Masuk Rumah (Tidur & Masak)'
+    });
+    createHDBuilding({
+      x: -16, z: -5, w: 6.2, h: 3.1, d: 4.8, roofColor: 0xb91c1c,
+      name: 'Kandang Ternak', interactType: 'barn', interactLabel: 'Kelola Ayam & Sapi'
+    });
+    createHDBuilding({
+      x: 15, z: -5, w: 6.4, h: 3.3, d: 5.0, roofColor: 0x2563eb,
+      name: 'Toko Benih Sari', interactType: 'shop', interactLabel: 'Buka Toko Benih & Ternak'
+    });
+    createHDBuilding({
+      x: 29, z: -12, w: 5.8, h: 3.4, d: 4.8, roofColor: 0x475569,
+      name: 'Pandai Besi Budi', interactType: 'blacksmith', interactLabel: 'Upgrade Alat (Lv.1-3)'
+    });
+
+    // =========================================================================
+    // 6. KEBUN 10x10 DENGAN KOTAK TARGET HD
+    // =========================================================================
+    const FARM_ORIGIN = { x: -22.5, z: 7.5 };
+    const TILE_SIZE = 1.35;
+    const farmMeshes = [];
+
+    const farmFence = new THREE.Mesh(
+      new THREE.BoxGeometry(10 * TILE_SIZE + 0.8, 0.14, 10 * TILE_SIZE + 0.8),
+      new THREE.MeshStandardMaterial({ color: 0x4b3621, roughness: 0.95 })
+    );
+    farmFence.position.set(FARM_ORIGIN.x + 4.5 * TILE_SIZE, 0.04, FARM_ORIGIN.z + 4.5 * TILE_SIZE);
+    farmFence.receiveShadow = true;
+    scene.add(farmFence);
+
+    for (let i = 0; i < 100; i++) {
+      const cell = state.farm[i];
+      const wx = FARM_ORIGIN.x + cell.c * TILE_SIZE;
+      const wz = FARM_ORIGIN.z + cell.r * TILE_SIZE;
+
+      const soilMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(TILE_SIZE - 0.12, 0.14, TILE_SIZE - 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x5c4028, roughness: 0.95 })
+      );
+      soilMesh.position.set(wx, 0.09, wz);
+      soilMesh.receiveShadow = true;
+      scene.add(soilMesh);
+
+      const cropMesh = new THREE.Mesh(
+        new THREE.ConeGeometry(0.32, 0.7, 7),
+        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.6 })
+      );
+      cropMesh.position.set(wx, 0.45, wz);
+      cropMesh.visible = false;
+      cropMesh.castShadow = true;
+      scene.add(cropMesh);
+
+      farmMeshes.push({ soilMesh, cropMesh, wx, wz });
+    }
+
+    // Kotak Target Kursor Kebun
+    const targetBox = new THREE.Mesh(
+      new THREE.BoxGeometry(TILE_SIZE, 0.24, TILE_SIZE),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true })
+    );
+    targetBox.visible = false;
+    scene.add(targetBox);
+
+    function syncFarmVisuals() {
+      for (let i = 0; i < 100; i++) {
+        const cell = state.farm[i];
+        const { soilMesh, cropMesh } = farmMeshes[i];
+        if (!cell.tilled) {
+          soilMesh.material.color.setHex(0x556b3e);
+        } else if (cell.watered) {
+          soilMesh.material.color.setHex(0x3b2313);
+        } else {
+          soilMesh.material.color.setHex(0x7c5333);
+        }
+
+        if (cell.crop) {
+          cropMesh.visible = true;
+          const meta = ITEMS_META[cell.crop];
+          const ratio = Math.min(1, (cell.days + 1) / meta.growDays);
+          cropMesh.scale.set(0.45 + ratio * 0.75, 0.35 + ratio * 1.15, 0.45 + ratio * 0.75);
+          const ready = cell.days >= meta.growDays;
+          cropMesh.material.color.setHex(ready ? meta.color : 0x4ade80);
+        } else {
+          cropMesh.visible = false;
+        }
+      }
+    }
+    syncFarmVisuals();
+
+    // =========================================================================
+    // 7. AREA ARTISAN (SARANG LEBAH, PEMBUAT SELAI, PENGGILING TEPUNG), KOTAK JUAL,
+    //    PAPAN MISI, PEMANDIAN AIR PANAS, SUNGAI, TAMBANG & HUTAN
+    // =========================================================================
+    function addStationProp(x, z, color, label, type, w = 1.4, h = 1.4, d = 1.4) {
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(w, h, d),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.55 })
+      );
+      mesh.position.set(x, h / 2, z);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      scene.add(mesh);
+      colliders.push({ minX: x - w / 2 - 0.25, maxX: x + w / 2 + 0.25, minZ: z - d / 2 - 0.25, maxZ: z + d / 2 + 0.25, name: label });
+      interactables.push({ x, z: z + d / 2 + 1.1, radius: 2.1, type, label });
+    }
+
+    // Kotak Jual, Papan Misi, Mesin Artisan
+    addStationProp(5.5, 1.5, 0xd97706, 'Kotak Jual Hasil Bumi', 'shipping', 1.6, 1.1, 1.2);
+    addStationProp(9.5, 4.8, 0x92400e, 'Papan Misi Warga', 'quests', 1.5, 2.1, 0.4);
+    addStationProp(-6.5, 4.5, 0xfacc15, 'Sarang Lebah & Mesin Artisan', 'artisan', 2.4, 1.4, 1.2);
+
+    // Pemandian Air Panas (Timur Laut)
+    const onsenPool = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.4, 4.4, 0.35, 24),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.25, roughness: 0.15 })
+    );
+    onsenPool.position.set(29, 0.18, -26);
+    const onsenRim = new THREE.Mesh(
+      new THREE.TorusGeometry(4.5, 0.42, 12, 28),
+      new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
+    );
+    onsenRim.rotation.x = Math.PI / 2;
+    onsenRim.position.set(29, 0.35, -26);
+    scene.add(onsenPool, onsenRim);
+    interactables.push({ x: 29, z: -21, radius: 3.0, type: 'onsen', label: 'Berendam di Pemandian Air Panas (+Stamina)' });
+
+    // Sungai Selatan (Tempat Memancing)
+    const river = new THREE.Mesh(
+      new THREE.BoxGeometry(120, 0.18, 12),
+      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.12, metalness: 0.2 })
+    );
+    river.position.set(0, 0.06, 35);
+    scene.add(river);
+    colliders.push({ minX: -65, maxX: 65, minZ: 29.2, maxZ: 45, name: 'Sungai Selatan' });
+    interactables.push({ x: 0, z: 27.5, radius: 4.5, type: 'fishing_spot', label: 'Dermaga Memancing (Gunakan Pancing)' });
+
+    // Dermaga Kayu
+    const pier = new THREE.Mesh(
+      new THREE.BoxGeometry(3.2, 0.25, 4.5),
+      new THREE.MeshStandardMaterial({ map: texWood })
+    );
+    pier.position.set(0, 0.2, 29.5);
+    scene.add(pier);
+
+    // Pohon Hutan (Bisa ditebang dengan Kapak) & Batu Tambang (Bisa ditambang dengan Beliung)
+    const resourceNodes = [];
+    function spawnTree(x, z) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 2.4, 8), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+      trunk.position.y = 1.2; trunk.castShadow = true;
+      const leaves1 = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0x2d6a4f }));
+      leaves1.position.y = 3.0; leaves1.castShadow = true;
+      const leaves2 = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.1, 8), new THREE.MeshStandardMaterial({ color: 0x40916c }));
+      leaves2.position.y = 4.2; leaves2.castShadow = true;
+      g.add(trunk, leaves1, leaves2);
+      g.position.set(x, 0, z);
+      scene.add(g);
+      resourceNodes.push({ type: 'tree', x, z, hp: 3, mesh: g, active: true });
+    }
+
+    function spawnRock(x, z, hasOre = false) {
+      const mesh = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.95, 1),
+        new THREE.MeshStandardMaterial({ color: hasOre ? 0x94a3b8 : 0x64748b, roughness: 0.85 })
+      );
+      mesh.position.set(x, 0.65, z);
+      mesh.castShadow = true;
+      scene.add(mesh);
+      resourceNodes.push({ type: 'rock', hasOre, x, z, hp: 3, mesh, active: true });
+    }
+
+    [[-28, -8], [-31, -14], [-27, -21], [-33, -25], [-19, -22], [-30, 4]].forEach(([x, z]) => spawnTree(x, z));
+    [[-28, -28], [-23, -30], [-18, -29], [-32, -31], [-25, -26]].forEach(([x, z], idx) => spawnRock(x, z, idx % 2 === 0));
+
+    // Item Foraging Liar
+    const forageNodes = [];
+    [[-14, 22], [18, 22], [-31, 16], [22, -26], [-11, -18]].forEach(([x, z], idx) => {
+      const itemKey = idx % 2 === 0 ? 'berry_wild' : 'herb';
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.36, 10, 10),
+        new THREE.MeshStandardMaterial({ color: itemKey === 'berry_wild' ? 0xf43f5e : 0x22c55e })
+      );
+      mesh.position.set(x, 0.35, z);
+      scene.add(mesh);
+      forageNodes.push({ x, z, itemKey, mesh, collected: false });
+      interactables.push({ x, z, radius: 1.7, type: 'forage', label: `Ambil ${ITEMS_META[itemKey].name}`, refIdx: forageNodes.length - 1 });
+    });
+
+    // =========================================================================
+    // 8. KARAKTER PEMAIN HD, HEWAN PELIHARAAN (PIKO) & WARGA DESA
+    // =========================================================================
+    function createCharacterMesh(shirtColor, hairColor, hatColor = null) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.36, 0.72, 6, 12),
+        new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.6 })
+      );
+      body.position.y = 0.85; body.castShadow = true;
 
       const head = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, 0.45, 0.45),
-        new THREE.MeshStandardMaterial({ color: isCow ? 0x334155 : 0xef4444 })
+        new THREE.SphereGeometry(0.33, 14, 14),
+        new THREE.MeshStandardMaterial({ color: 0xfad2b8, roughness: 0.5 })
       );
-      head.position.set(isCow ? 0.72 : 0.42, isCow ? 0.85 : 0.68, 0);
-      head.castShadow = true;
-      g.add(head);
+      head.position.y = 1.68; head.castShadow = true;
 
-      g.position.set(a.x, 0, a.z);
-      scene.add(g);
-      animalMeshes.set(a.id, g);
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.35, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        new THREE.MeshStandardMaterial({ color: hairColor })
+      );
+      hair.position.y = 1.72;
+
+      // Mata jelas menghadap depan (+Z)
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
+      eyeL.position.set(-0.11, 1.68, 0.3);
+      eyeR.position.set(0.11, 1.68, 0.3);
+
+      g.add(body, head, hair, eyeL, eyeR);
+
+      if (hatColor) {
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.06, 16), new THREE.MeshStandardMaterial({ color: hatColor }));
+        brim.position.y = 1.94;
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.24, 16), new THREE.MeshStandardMaterial({ color: hatColor }));
+        crown.position.y = 2.06;
+        g.add(brim, crown);
+      }
+      return g;
+    }
+
+    const playerGroup = createCharacterMesh(0x2563eb, 0x2b1b10, 0xeab308);
+    playerGroup.position.set(state.playerPos.x, 0, state.playerPos.z);
+    scene.add(playerGroup);
+
+    // Hewan Peliharaan Pendamping (Anjing Piko)
+    const petGroup = new THREE.Group();
+    const petBody = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.38, 0.72), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+    petBody.position.y = 0.32; petBody.castShadow = true;
+    const petHead = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.36, 0.38), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+    petHead.position.set(0, 0.56, 0.38);
+    petGroup.add(petBody, petHead);
+    petGroup.position.set(state.playerPos.x + 1.4, 0, state.playerPos.z + 1.2);
+    scene.add(petGroup);
+    interactables.push({ x: petGroup.position.x, z: petGroup.position.z, radius: 1.9, type: 'pet', label: 'Elus & Beri Makan Piko', dynamicPet: true });
+
+    // Warga Desa NPC
+    const npcs = [
+      { name: 'Bu Sari (Toko Benih)', x: 13.5, z: -1.2, shirt: 0xec4899, hair: 0x3f2314 },
+      { name: 'Pak Budi (Pandai Besi)', x: 26.8, z: -9.5, shirt: 0x475569, hair: 0x1e293b },
+      { name: 'Raka (Nelayan)', x: 3.5, z: 26.5, shirt: 0x0284c7, hair: 0x451a03 }
+    ];
+    npcs.forEach(npc => {
+      const mesh = createCharacterMesh(npc.shirt, npc.hair);
+      mesh.position.set(npc.x, 0, npc.z);
+      scene.add(mesh);
+      interactables.push({ x: npc.x, z: npc.z, radius: 2.2, type: 'npc', label: `Bicara dengan ${npc.name}`, npcName: npc.name });
     });
-  }
 
-  const horseMesh = new THREE.Group();
-  const horseBody = new THREE.Mesh(
-    new THREE.BoxGeometry(1.55, 1.05, 0.85),
-    new THREE.MeshStandardMaterial({ color: 0x7c3f1d, roughness: 0.75 })
-  );
-  horseBody.position.y = 0.85;
-  horseBody.castShadow = true;
-  horseMesh.add(horseBody);
-  const horseNeck = new THREE.Mesh(
-    new THREE.BoxGeometry(0.48, 0.85, 0.48),
-    new THREE.MeshStandardMaterial({ color: 0x5c2c12, roughness: 0.8 })
-  );
-  horseNeck.position.set(0.75, 1.38, 0);
-  horseNeck.castShadow = true;
-  horseMesh.add(horseNeck);
-  horseMesh.position.set(state.horsePos.x, 0, state.horsePos.z);
-  scene.add(horseMesh);
+    // =========================================================================
+    // 9. KONTROL GERAK (KEYBOARD + JOYSTICK VIRTUAL) & DETEKSI COLLISION
+    // =========================================================================
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'KeyE') triggerInteract();
+      if (e.code === 'Space') { e.preventDefault(); triggerToolAction(); }
+    });
+    window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-  // Villagers
-  const villagerMeshes = new Map();
-  VILLAGERS.forEach((v) => {
-    const g = new THREE.Group();
-    const torso = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32, 0.4, 1.05, 10),
-      new THREE.MeshStandardMaterial({ color: v.color })
-    );
-    torso.position.y = 0.65;
-    torso.castShadow = true;
-    g.add(torso);
+    // Joystick Sentuh / Mouse
+    const joyZone = document.getElementById('joystickZone');
+    const joyKnob = document.getElementById('joystickKnob');
+    let joyVec = { x: 0, y: 0 }, joyActive = false;
 
-    const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.3, 12, 12),
-      new THREE.MeshStandardMaterial({ color: 0xfde0be })
-    );
-    head.position.y = 1.42;
-    head.castShadow = true;
-    g.add(head);
+    function updateJoystick(clientX, clientY) {
+      const rect = joyZone.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx, dy = clientY - cy;
+      const maxR = 38;
+      const dist = Math.hypot(dx, dy);
+      if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+      joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+      joyVec = { x: dx / maxR, y: dy / maxR };
+    }
+    joyZone.addEventListener('pointerdown', e => { joyActive = true; joyZone.setPointerCapture(e.pointerId); updateJoystick(e.clientX, e.clientY); });
+    joyZone.addEventListener('pointermove', e => { if (joyActive) updateJoystick(e.clientX, e.clientY); });
+    const resetJoy = () => { joyActive = false; joyVec = { x: 0, y: 0 }; joyKnob.style.transform = 'translate(0px, 0px)'; };
+    joyZone.addEventListener('pointerup', resetJoy);
+    joyZone.addEventListener('pointercancel', resetJoy);
 
-    g.position.set(v.x, 0, v.z);
-    scene.add(g);
-    villagerMeshes.set(v.id, g);
-  });
-
-  // Player character
-  const playerGroup = new THREE.Group();
-  const pTorso = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.34, 0.42, 1.08, 12),
-    new THREE.MeshStandardMaterial({ color: 0x2563eb })
-  );
-  pTorso.position.y = 0.68;
-  pTorso.castShadow = true;
-  playerGroup.add(pTorso);
-
-  const pHead = new THREE.Mesh(
-    new THREE.SphereGeometry(0.32, 14, 14),
-    new THREE.MeshStandardMaterial({ color: 0xfcd9b6 })
-  );
-  pHead.position.y = 1.46;
-  pHead.castShadow = true;
-  playerGroup.add(pHead);
-
-  const pHat = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.62, 0.68, 0.14, 16),
-    new THREE.MeshStandardMaterial({ color: 0xeab308 })
-  );
-  pHat.position.y = 1.72;
-  pHat.castShadow = true;
-  playerGroup.add(pHat);
-
-  playerGroup.position.set(state.playerPos.x, 0, state.playerPos.z);
-  scene.add(playerGroup);
-
-  // Seasonal particles
-  const PARTICLE_COUNT = 160;
-  const partGeo = new THREE.BufferGeometry();
-  const partPos = new Float32Array(PARTICLE_COUNT * 3);
-  for (let i = 0; i < PARTICLE_COUNT; i++) {
-    partPos[i * 3] = (Math.random() - 0.5) * 48;
-    partPos[i * 3 + 1] = Math.random() * 14 + 0.5;
-    partPos[i * 3 + 2] = (Math.random() - 0.5) * 48;
-  }
-  partGeo.setAttribute("position", new THREE.BufferAttribute(partPos, 3));
-  const partMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.26, transparent: true, opacity: 0.85 });
-  const particles = new THREE.Points(partGeo, partMat);
-  scene.add(particles);
-
-  function updateEnvironmentAtmosphere() {
-    const info = getSeasonInfo(state.day);
-    const hour = (state.minutesOfDay % 1440) / 60;
-    const isNight = hour < 5.5 || hour >= 19.5;
-
-    let skyHex = 0x88c9f9;
-    if (isNight) skyHex = 0x111c33;
-    else if (info.season === "Gugur") skyHex = 0xebb378;
-    else if (info.season === "Dingin") skyHex = 0xb8dcf5;
-    else if (state.weather === "Hujan") skyHex = 0x64748b;
-
-    scene.background = new THREE.Color(skyHex);
-    scene.fog.color.setHex(skyHex);
-
-    if (info.season === "Dingin") {
-      groundMat.color.setHex(0xdbeafe);
-      partMat.color.setHex(0xffffff);
-      particles.visible = true;
-    } else if (info.season === "Gugur") {
-      groundMat.color.setHex(0x88993a);
-      partMat.color.setHex(0xf59e0b);
-      particles.visible = true;
-    } else if (info.season === "Semi") {
-      groundMat.color.setHex(0x56a348);
-      partMat.color.setHex(0xfbcfe8);
-      particles.visible = true;
-    } else {
-      groundMat.color.setHex(0x499c42);
-      particles.visible = state.weather === "Hujan";
-      partMat.color.setHex(0xbae6fd);
+    function canMoveTo(nx, nz) {
+      if (nx < -42 || nx > 42 || nz < -38 || nz > 31) return false;
+      const r = 0.42;
+      for (const box of colliders) {
+        if (nx + r > box.minX && nx - r < box.maxX && nz + r > box.minZ && nz - r < box.maxZ) {
+          return false;
+        }
+      }
+      return true;
     }
 
-    dirLight.intensity = isNight ? 0.25 : (state.weather === "Hujan" ? 0.72 : 1.35);
-    hemiLight.intensity = isNight ? 0.35 : 0.9;
-  }
+    // =========================================================================
+    // 10. INTERAKSI & AKSI ALAT (KEBUN, TAMBANG, KAYU, PANCING, ARTISAN)
+    // =========================================================================
+    let nearestInteractable = null;
+    let hoveredFarmIdx = -1;
 
-  // Timing Mini-game (Fishing & Cooking)
-  const mgOverlay = document.getElementById("miniGameOverlay");
-  const mgMarker = document.getElementById("mgMarker");
-  const mgZone = document.getElementById("mgZone");
-  let mgActive = null; // { mode: 'fish'|'cook', pos: 0..100, dir: 1|-1, zoneStart: 35, zoneWidth: 28, onDone }
-
-  function openTimingGame({ title, sub, zoneWidth = 28, onDone }) {
-    const start = 22 + Math.random() * (56 - zoneWidth);
-    mgActive = { pos: 2, dir: 1, zoneStart: start, zoneWidth, onDone };
-    document.getElementById("mgTitle").textContent = title;
-    document.getElementById("mgSub").textContent = sub;
-    mgZone.style.left = `${start}%`;
-    mgZone.style.width = `${zoneWidth}%`;
-    mgMarker.style.left = "2%";
-    mgOverlay.classList.add("open");
-  }
-
-  function closeTimingGame() {
-    mgActive = null;
-    mgOverlay.classList.remove("open");
-  }
-
-  document.getElementById("mgActionBtn").addEventListener("click", () => {
-    if (!mgActive) return;
-    const hit = mgActive.pos >= mgActive.zoneStart && mgActive.pos <= mgActive.zoneStart + mgActive.zoneWidth;
-    const cb = mgActive.onDone;
-    closeTimingGame();
-    if (cb) cb(hit);
-  });
-  document.getElementById("mgCancelBtn").addEventListener("click", closeTimingGame);
-
-  // Action execution
-  function performActionAtWorld(wx, wz) {
-    if (mgActive) return;
-    const sel = getSelectedItemKey();
-    const meta = ITEMS_META[sel];
-    const p = state.playerPos;
-
-    // Hot spring soak
-    if (Math.hypot(p.x - (-15.5), p.z - 14.5) < 4.2 && Math.hypot(wx - (-15.5), wz - 14.5) < 4.2) {
-      const info = getSeasonInfo(state.day);
-      const gain = (info.festival && info.festival.name.includes("Salju")) ? 100 : 40;
-      state.energy = Math.min(state.maxEnergy, state.energy + gain);
-      state.minutesOfDay += 30;
-      sfx.water();
-      updateHud();
-      saveState();
-      showToast(`♨️ Berendam hangat memulihkan +${gain} Energi!`);
-      return;
+    function addItem(key, qty = 1) {
+      state.inventory[key] = (state.inventory[key] || 0) + qty;
+    }
+    function consumeItem(key, qty = 1) {
+      if ((state.inventory[key] || 0) < qty) return false;
+      state.inventory[key] -= qty;
+      if (state.inventory[key] <= 0) delete state.inventory[key];
+      return true;
+    }
+    function useStamina(amount) {
+      if (state.stamina < amount) {
+        showToast('⚠️ Stamina habis! Tidur di rumah atau berendam di Pemandian Air Panas.');
+        return false;
+      }
+      state.stamina = Math.max(0, state.stamina - amount);
+      return true;
+    }
+    function advanceQuest(qId, inc = 1) {
+      const q = state.quests.find(x => x.id === qId);
+      if (q && !q.claimed) q.progress = Math.min(q.target, q.progress + inc);
     }
 
-    // Consume food if selected
-    if (meta && meta.cat === "food") {
-      if ((state.inventory[sel] || 0) <= 0) {
-        showToast("Stok masakan habis.");
+    function triggerToolAction() {
+      const tool = state.selectedTool;
+      const px = playerGroup.position.x + Math.sin(playerGroup.rotation.y) * 1.1;
+      const pz = playerGroup.position.z + Math.cos(playerGroup.rotation.y) * 1.1;
+
+      // 1. Aksi pada petak kebun 10x10
+      if (hoveredFarmIdx >= 0) {
+        const cell = state.farm[hoveredFarmIdx];
+        if (tool === 'hoe') {
+          if (!useStamina(2)) return;
+          cell.tilled = true;
+          showToast('⛏️ Tanah dicangkul siap tanam.');
+        } else if (tool === 'water') {
+          if (!cell.tilled) return showToast('Cangkul tanah terlebih dahulu!');
+          if (!useStamina(2)) return;
+          cell.watered = true;
+          showToast('💧 Tanah disiram.');
+        } else if (tool.startsWith('seed_')) {
+          if (!cell.tilled) return showToast('Cangkul tanah dulu sebelum menanam!');
+          if (cell.crop) return showToast('Petak ini sudah ditanami.');
+          if (!consumeItem(tool, 1)) return showToast('Benih habis! Beli di Toko Benih Sari.');
+          cell.crop = ITEMS_META[tool].crop;
+          cell.days = 0;
+          showToast(`🌱 Menanam ${ITEMS_META[cell.crop].name}!`);
+        } else if (tool === 'sickle') {
+          if (!cell.crop) return showToast('Tidak ada tanaman di petak ini.');
+          const meta = ITEMS_META[cell.crop];
+          if (cell.days < meta.growDays) return showToast(`Belum siap panen (${cell.days}/${meta.growDays} hari).`);
+          addItem(cell.crop, 1);
+          advanceQuest('q1', 1);
+          showToast(`🧺 Memanen 1x ${meta.name}!`);
+          cell.crop = null; cell.days = 0; cell.watered = false;
+        }
+        syncFarmVisuals();
+        updateHUD();
         return;
       }
-      state.inventory[sel] -= 1;
-      const info = getSeasonInfo(state.day);
-      const bonus = (info.festival && info.festival.name.includes("Matahari")) ? 1.25 : 1;
-      state.energy = Math.min(state.maxEnergy, state.energy + Math.round((meta.energy || 30) * bonus));
-      const recipe = RECIPES.find((r) => r.id === sel);
-      if (recipe && recipe.buff) {
-        state.buff = { ...recipe.buff };
-      }
-      sfx.harvest();
-      renderHotbar();
-      updateHud();
-      saveState();
-      showToast(`🍽️ Menyantap ${meta.name}! Energi bertambah.`);
-      return;
-    }
 
-    // Check forest/quarry nodes near click or player
-    const nearNode = state.nodes.find((n) => n.hp > 0 && Math.hypot(n.x - wx, n.z - wz) < 2.2 && Math.hypot(n.x - p.x, n.z - p.z) < 4.2);
-    if (nearNode) {
-      if (!spendEnergy(6)) return;
-      const dmg = state.toolLv + (sel === "sickle" ? 1 : 0);
-      nearNode.hp -= dmg;
-      sfx.hit();
-      if (nearNode.hp <= 0) {
-        nearNode.regenDay = state.day + 3;
-        const info = getSeasonInfo(state.day);
-        const woodMult = (info.festival && info.festival.name.includes("Daun Emas")) ? 1.25 : 1;
-        if (nearNode.kind === "tree") {
-          const amt = Math.max(1, Math.round((2 + state.toolLv) * woodMult));
-          state.inventory.gaharu = (state.inventory.gaharu || 0) + amt;
-          showToast(`🪵 Menebang pohon! Dapat +${amt} Kayu Gaharu.`);
-        } else if (nearNode.kind === "ore_gold") {
-          const amt = 1 + (state.toolLv >= 2 ? 1 : 0);
-          state.inventory.gold_ore = (state.inventory.gold_ore || 0) + amt;
-          showToast(`✨ Menambang deposit Emas! Dapat +${amt} Bijih Emas.`);
+      // 2. Menebang Kayu (Kapak)
+      if (tool === 'axe') {
+        const tree = resourceNodes.find(n => n.active && n.type === 'tree' && Math.hypot(n.x - px, n.z - pz) < 2.3);
+        if (!tree) return showToast('Dekati pohon di hutan barat untuk menebang.');
+        const dmg = state.toolLevels.axe;
+        if (!useStamina(Math.max(2, 5 - dmg))) return;
+        tree.hp -= dmg;
+        if (tree.hp <= 0) {
+          tree.active = false; tree.mesh.visible = false;
+          const gain = 2 + dmg;
+          addItem('wood', gain);
+          advanceQuest('q2', gain);
+          showToast(`🪓 Pohon tumbang! +${gain} Kayu Gelondong`);
         } else {
-          const amt = 2 + (state.toolLv >= 2 ? 1 : 0);
-          state.inventory.silver_ore = (state.inventory.silver_ore || 0) + amt;
-          showToast(`🪨 Menambang deposit Perak! Dapat +${amt} Bijih Perak.`);
+          showToast(`🪓 Menebang pohon... (Sisa ketahanan: ${tree.hp})`);
         }
-        syncNodeVisuals();
+        updateHUD();
+        return;
+      }
+
+      // 3. Menambang Batu & Bijih Besi (Beliung)
+      if (tool === 'pickaxe') {
+        const rock = resourceNodes.find(n => n.active && n.type === 'rock' && Math.hypot(n.x - px, n.z - pz) < 2.3);
+        if (!rock) return showToast('Dekati batu tambang di barat laut.');
+        const dmg = state.toolLevels.pickaxe;
+        if (!useStamina(Math.max(2, 5 - dmg))) return;
+        rock.hp -= dmg;
+        if (rock.hp <= 0) {
+          rock.active = false; rock.mesh.visible = false;
+          addItem('stone', 3);
+          advanceQuest('q2', 3);
+          if (rock.hasOre) addItem('ore', 1 + Math.floor(dmg / 2));
+          showToast(`🔨 Batu pecah! +3 Batu${rock.hasOre ? ' & Bijih Besi!' : '!'}`);
+        } else {
+          showToast(`🔨 Menambang batu... (Sisa: ${rock.hp})`);
+        }
+        updateHUD();
+        return;
+      }
+
+      // 4. Memancing di Sungai Selatan
+      if (tool === 'rod') {
+        if (playerGroup.position.z < 24.5) return showToast('🎣 Pergi ke dermaga sungai di selatan untuk memancing.');
+        if (!useStamina(4)) return;
+        const bonus = state.toolLevels.rod * 0.12;
+        if (Math.random() < 0.72 + bonus) {
+          addItem('fish', 1);
+          advanceQuest('q3', 1);
+          showToast('🎣 Berhasil menangkap 1x Ikan Sungai!');
+        } else {
+          showToast('🌊 Ikan lepas! Coba lempar kail lagi.');
+        }
+        updateHUD();
+      }
+    }
+
+    function triggerInteract() {
+      if (!nearestInteractable) {
+        triggerToolAction();
+        return;
+      }
+      const it = nearestInteractable;
+      if (it.type === 'forage') {
+        const node = forageNodes[it.refIdx];
+        if (!node.collected) {
+          node.collected = true; node.mesh.visible = false;
+          addItem(node.itemKey, 1);
+          showToast(`🌿 Mengambil ${ITEMS_META[node.itemKey].name}!`);
+          updateHUD();
+        }
+      } else if (it.type === 'pet') {
+        if (!state.pet.pettedToday) {
+          state.pet.pettedToday = true;
+          state.pet.affection = Math.min(100, state.pet.affection + 10);
+          showToast(`🐶 ${state.pet.name} mengibas-ngibaskan ekornya! Kasih sayang: ${state.pet.affection}%`);
+        } else {
+          showToast(`🐶 ${state.pet.name} sudah dielus hari ini (${state.pet.affection}%).`);
+        }
+        updateHUD();
+      } else if (it.type === 'npc') {
+        state.npcFriendship[it.npcName] = Math.min(100, (state.npcFriendship[it.npcName] || 10) + 5);
+        showToast(`💬 ${it.npcName}: "Senang melihat lembah ini makin hidup!" (+5 Pertemanan)`);
+      } else if (it.type === 'onsen') {
+        const isWinterFest = state.season === 3 && state.day === 14;
+        state.stamina = Math.min(state.maxStamina, state.stamina + (isWinterFest ? 80 : 45));
+        state.timeMinutes += 30;
+        showToast('♨️ Berendam di Pemandian Air Panas! Stamina pulih segar.');
+        updateHUD();
       } else {
-        showToast(`🔨 Memukul node (${nearNode.hp} sisa ketahanan)...`);
-      }
-      renderHotbar();
-      saveState();
-      return;
-    }
-
-    // Fishing near river
-    if (sel === "rod" || (wx > 12.5 && Math.hypot(wx - p.x, wz - p.z) < 5.0)) {
-      if (!spendEnergy(5)) return;
-      openTimingGame({
-        title: "🎣 Mini-Game Memancing",
-        sub: "Tekan Tangkap saat penanda putih berada di zona hijau-emas!",
-        zoneWidth: 28,
-        onDone: (hit) => {
-          const info = getSeasonInfo(state.day);
-          const festBonus = (info.festival && info.festival.name.includes("Lampion")) ? 1 : 0;
-          const amt = (hit ? 2 : 1) + festBonus;
-          state.inventory.fish = (state.inventory.fish || 0) + amt;
-          state.minutesOfDay += 15;
-          sfx.harvest();
-          renderHotbar();
-          updateHud();
-          saveState();
-          showToast(hit ? `🐟 Tangkapan mantap! Dapat +${amt} Ikan Sungai.` : `🐟 Berhasil menarik +${amt} Ikan Sungai.`);
-        }
-      });
-      return;
-    }
-
-    // Farm plot action
-    const plotCoord = worldToPlot(wx, wz);
-    if (plotCoord) {
-      const { gx, gz } = plotCoord;
-      const key = plotKey(gx, gz);
-      const plot = state.plots[key] || { tilled: false, watered: false, cropId: null, daysGrown: 0 };
-
-      // Harvest ripe crop
-      if (plot.cropId && CROPS[plot.cropId]) {
-        const crop = CROPS[plot.cropId];
-        if ((plot.daysGrown || 0) >= crop.days) {
-          const info = getSeasonInfo(state.day);
-          let mult = 1;
-          if (info.festival && info.festival.name.includes("Panen")) mult = 1.25;
-          const count = mult > 1 ? 2 : 1;
-          state.inventory[crop.id] = (state.inventory[crop.id] || 0) + count;
-          plot.cropId = null;
-          plot.daysGrown = 0;
-          plot.watered = false;
-          state.plots[key] = plot;
-          sfx.harvest();
-          syncPlotVisual(gx, gz);
-          renderHotbar();
-          saveState();
-          showToast(`🌾 Memanen +${count} ${crop.name}!`);
-          return;
-        }
-      }
-
-      if (sel === "hoe") {
-        if (!spendEnergy(3)) return;
-        plot.tilled = true;
-        state.plots[key] = plot;
-        sfx.till();
-        syncPlotVisual(gx, gz);
-        saveState();
-        showToast("⛏️ Tanah berhasil dicangkul.");
-        return;
-      }
-
-      if (sel === "watering") {
-        if (!spendEnergy(2)) return;
-        if (!plot.tilled) plot.tilled = true;
-        plot.watered = true;
-        state.plots[key] = plot;
-        sfx.water();
-        syncPlotVisual(gx, gz);
-        saveState();
-        showToast("🚿 Tanaman disiram.");
-        return;
-      }
-
-      if (meta && meta.cat === "seed") {
-        if ((state.inventory[sel] || 0) <= 0) {
-          showToast("Bibit habis.");
-          return;
-        }
-        const crop = CROPS[meta.crop];
-        const info = getSeasonInfo(state.day);
-        if (!crop.seasons.includes(info.season)) {
-          showToast(`⚠️ ${crop.name} hanya cocok ditanam di musim: ${crop.seasons.join(", ")}.`);
-          return;
-        }
-        if (!spendEnergy(2)) return;
-        if (!plot.tilled) plot.tilled = true;
-        plot.cropId = crop.id;
-        plot.daysGrown = 0;
-        state.inventory[sel] -= 1;
-        state.plots[key] = plot;
-        sfx.step();
-        syncPlotVisual(gx, gz);
-        renderHotbar();
-        saveState();
-        showToast(`🌱 Menanam ${crop.name}.`);
-        return;
+        openModal(it.type);
       }
     }
 
-    // Move target if clicking open ground
-    moveTarget = { x: Math.max(-20, Math.min(20, wx)), z: Math.max(-20, Math.min(20, wz)) };
-  }
+    // =========================================================================
+    // 11. PERGANTIAN HARI, CUACA & PRODUKSI ARTISAN
+    // =========================================================================
+    function sleepNextDay() {
+      state.day += 1;
+      if (state.day > 14) { state.day = 1; state.season = (state.season + 1) % 4; }
+      state.timeMinutes = 360;
+      state.stamina = state.maxStamina;
+      const weathers = ['Cerah', 'Cerah', 'Berawan', 'Hujan'];
+      state.weather = weathers[Math.floor(Math.random() * weathers.length)];
 
-  // Modals (Shop, Kitchen, Social, Expansion, Festival)
-  const modalBackdrop = document.getElementById("modalBackdrop");
-  const modalTitle = document.getElementById("modalTitle");
-  const modalBody = document.getElementById("modalBody");
-  document.getElementById("modalCloseBtn").addEventListener("click", () => modalBackdrop.classList.remove("open"));
-  modalBackdrop.addEventListener("click", (e) => {
-    if (e.target === modalBackdrop) modalBackdrop.classList.remove("open");
-  });
-
-  function openModal(title, renderFn) {
-    modalTitle.textContent = title;
-    modalBody.innerHTML = "";
-    renderFn(modalBody);
-    modalBackdrop.classList.add("open");
-  }
-
-    function renderShopBody(body) {
-    const info = getSeasonInfo(state.day);
-    const discount = (state.affection.sari || 0) >= 5 ? 0.9 : 1;
-
-    const seedSec = document.createElement("div");
-    seedSec.innerHTML = `<div style="font-weight:700;margin-bottom:6px;color:#bef264;">Bibit Musiman (${info.season})${discount < 1 ? " · Diskon Sahabat 10%" : ""}</div>`;
-    Object.values(CROPS).forEach((c) => {
-      const inSeason = c.seasons.includes(info.season);
-      const price = Math.max(10, Math.round(c.seedPrice * discount));
-      const row = document.createElement("div");
-      row.className = "row-card";
-      row.innerHTML = `
-        <div>
-          <strong>${c.seedName}</strong>
-          <small>Panen ${c.days} hari · Musim: ${c.seasons.join(", ")} · Harga: ${price}G</small>
-        </div>
-        <button class="small-btn" ${!inSeason || state.gold < price ? "disabled" : ""}>Beli</button>
-      `;
-      row.querySelector("button").addEventListener("click", () => {
-        if (state.gold < price) return;
-        state.gold -= price;
-        const seedKey = `seed_${c.id}`;
-        state.inventory[seedKey] = (state.inventory[seedKey] || 0) + 1;
-        sfx.coin();
-        updateHud();
-        renderHotbar();
-        saveState();
-        openModal("🛒 Toko & Kotak Jual Lembah", renderShopBody);
+      // Pertumbuhan Kebun
+      state.farm.forEach(cell => {
+        if (cell.crop && (cell.watered || state.weather === 'Hujan')) {
+          cell.days += 1;
+        }
+        cell.watered = state.weather === 'Hujan';
       });
-      seedSec.appendChild(row);
-    });
-    body.appendChild(seedSec);
+      syncFarmVisuals();
 
-    const sellSec = document.createElement("div");
-    sellSec.innerHTML = `<div style="font-weight:700;margin:12px 0 6px;color:#fde047;">Jual Hasil Panen, Ternak & Material</div>`;
-    const sellKeys = Object.keys(ITEMS_META).filter((k) => {
-      const m = ITEMS_META[k];
-      return (m.cat === "produce" || m.cat === "material" || m.cat === "food") && (state.inventory[k] || 0) > 0;
-    });
-    if (sellKeys.length === 0) {
-      sellSec.innerHTML += `<div style="font-size:12px;color:#94a3b8;">Belum ada hasil jual di tas.</div>`;
-    } else {
-      sellKeys.forEach((k) => {
-        const m = ITEMS_META[k];
-        const qty = state.inventory[k] || 0;
-        const unitPrice = m.sell || 80;
-        const row = document.createElement("div");
-        row.className = "row-card";
-        row.innerHTML = `
-          <div>
-            <strong>${m.em} ${m.name} (x${qty})</strong>
-            <small>Jual satuan: ${unitPrice}G · Semua: ${(unitPrice * qty).toLocaleString("id-ID")}G</small>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button class="small-btn sell-one">Jual 1</button>
-            <button class="small-btn sell-all">Jual Semua</button>
-          </div>
-        `;
-        row.querySelector(".sell-one").addEventListener("click", () => {
-          state.inventory[k] -= 1;
-          state.gold += unitPrice;
-          sfx.coin();
-          updateHud();
-          renderHotbar();
-          saveState();
-          openModal("🛒 Toko & Kotak Jual Lembah", renderShopBody);
-        });
-        row.querySelector(".sell-all").addEventListener("click", () => {
-          const total = unitPrice * state.inventory[k];
-          state.inventory[k] = 0;
-          state.gold += total;
-          sfx.coin();
-          updateHud();
-          renderHotbar();
-          saveState();
-          openModal("🛒 Toko & Kotak Jual Lembah", renderShopBody);
-        });
-        sellSec.appendChild(row);
-      });
+      // Ternak Ayam & Sapi
+      state.animals.chickens.forEach(c => { if (c.fed) c.productReady = true; c.fed = false; });
+      state.animals.cows.forEach(c => { if (c.fed) c.productReady = true; c.fed = false; });
+
+      // Hewan peliharaan & mesin artisan
+      state.pet.pettedToday = false;
+      if (state.artisan.beehive.active) state.artisan.beehive.ready = true;
+      if (state.artisan.jamMaker.active) {
+        state.artisan.jamMaker.daysLeft = Math.max(0, state.artisan.jamMaker.daysLeft - 1);
+        if (state.artisan.jamMaker.daysLeft === 0) state.artisan.jamMaker.ready = true;
+      }
+      if (state.artisan.mill.active) {
+        state.artisan.mill.daysLeft = Math.max(0, state.artisan.mill.daysLeft - 1);
+        if (state.artisan.mill.daysLeft === 0) state.artisan.mill.ready = true;
+      }
+
+      // Regenerasi Pohon, Batu & Foraging
+      resourceNodes.forEach(n => { n.active = true; n.hp = 3; n.mesh.visible = true; });
+      forageNodes.forEach(f => { f.collected = false; f.mesh.visible = true; });
+
+      closeModal();
+      saveGame(false);
+      updateHUD();
+      showToast(`🌅 Selamat pagi! ${SEASONS[state.season]} Hari ${state.day} (${state.weather})`);
     }
-    body.appendChild(sellSec);
-  }
 
-  document.getElementById("btnShop").addEventListener("click", () => {
-    openModal("🛒 Toko & Kotak Jual Lembah", renderShopBody);
-  });
+    // =========================================================================
+    // 12. MODAL UI (RUMAH/MASAK, TOKO, PANDAI BESI, KANDANG, ARTISAN, PETA HD)
+    // =========================================================================
+    function getActiveFestival() {
+      return FESTIVALS.find(f => f.season === state.season && f.day === state.day) || null;
+    }
 
-document.getElementById("btnCook").addEventListener("click", () => {
-    openModal("🍳 Dapur Lembah Harmoni", (body) => {
-      RECIPES.forEach((r) => {
-        const canMake = Object.entries(r.ing).every(([item, need]) => (state.inventory[item] || 0) >= need);
-        const ingText = Object.entries(r.ing).map(([item, need]) => `${ITEMS_META[item]?.name || item} x${need}`).join(", ");
-        const row = document.createElement("div");
-        row.className = "row-card";
-        row.innerHTML = `
-          <div>
-            <strong>${ITEMS_META[r.id]?.em || "🍲"} ${r.name}</strong>
-            <small>Bahan: ${ingText} · ${r.desc}</small>
+    function openModal(type) {
+      const overlay = document.getElementById('modalOverlay');
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalContent');
+      overlay.style.display = 'flex';
+
+      if (type === 'house') {
+        title.textContent = '🏠 Rumah Pemain — Istirahat & Dapur Memasak';
+        body.innerHTML = `
+          <p style="margin-bottom:12px;color:#cbd5e1;">Pulihkan stamina penuh dengan tidur hingga besok pagi, atau masak hidangan bergizi.</p>
+          <div class="grid-cards">
+            <div class="card">
+              <strong>🛏️ Tidur Hingga Besok</strong>
+              <span>Memulihkan 100% stamina, menyiram otomatis jika hujan, dan menyimpan progres.</span>
+              <button onclick="sleepNextDay()">Tidur Sekarang</button>
+            </div>
+            <div class="card">
+              <strong>🍲 Masak Sup Hangat Panen</strong>
+              <span>Bahan: 1 Lobak + 1 Jagung (+65 Stamina / Jual 260G)</span>
+              <button onclick="cookStew()" ${(state.inventory.turnip && state.inventory.corn) ? '' : 'disabled'}>Masak Sup</button>
+            </div>
+          </div>`;
+      } else if (type === 'shop') {
+        title.textContent = '🏪 Toko Benih & Ternak Bu Sari';
+        const seeds = ['seed_turnip', 'seed_corn', 'seed_berry', 'seed_wheat'];
+        body.innerHTML = `<div class="grid-cards">` +
+          seeds.map(k => {
+            const m = ITEMS_META[k];
+            return `<div class="card">
+              <strong>${m.name}</strong>
+              <span>Harga: ${m.buy} G • Panen: ${m.growDays} hari</span>
+              <button onclick="buySeed('${k}')" ${state.gold >= m.buy ? '' : 'disabled'}>Beli 1 (${m.buy} G)</button>
+            </div>`;
+          }).join('') +
+          `<div class="card">
+            <strong>🐔 Tambah Ayam Baru</strong>
+            <span>Menghasilkan telur setiap hari setelah diberi pakan.</span>
+            <button onclick="buyAnimal('chicken', 350)" ${state.gold >= 350 ? '' : 'disabled'}>Beli Ayam (350 G)</button>
           </div>
-          <button class="small-btn" ${!canMake ? "disabled" : ""}>Masak</button>
-        `;
-        row.querySelector("button").addEventListener("click", () => {
-          if (!canMake) return;
-          modalBackdrop.classList.remove("open");
-          openTimingGame({
-            title: `🍳 Meracik ${r.name}`,
-            sub: "Tekan saat penanda melewati zona hijau-emas untuk hasil maksimal!",
-            zoneWidth: 30,
-            onDone: (hit) => {
-              Object.entries(r.ing).forEach(([item, need]) => {
-                state.inventory[item] -= need;
-              });
-              const made = hit ? 2 : 1;
-              state.inventory[r.id] = (state.inventory[r.id] || 0) + made;
-              state.minutesOfDay += 20;
-              sfx.harvest();
-              updateHud();
-              renderHotbar();
-              saveState();
-              showToast(hit ? `✨ Masakan sempurna! Dapat +${made} ${r.name}.` : `🍲 Selesai memasak +${made} ${r.name}.`);
-            }
-          });
-        });
-        body.appendChild(row);
-      });
-    });
-  });
-
-  document.getElementById("btnSocial").addEventListener("click", () => {
-    openModal("💚 Warga Lembah & Afeksi", (body) => {
-      const info = getSeasonInfo(state.day);
-      const festHeart = (info.festival && info.festival.name.includes("Bunga")) ? 1 : 0;
-      const giftableKeys = Object.keys(ITEMS_META).filter((k) => {
-        const c = ITEMS_META[k].cat;
-        return (c === "produce" || c === "food" || c === "material") && (state.inventory[k] || 0) > 0;
-      });
-      const chosenGift = giftableKeys[0] || null;
-
-      VILLAGERS.forEach((v) => {
-        const hearts = Math.min(10, state.affection[v.id] || 0);
-        const alreadyGifted = !!state.giftedToday[v.id];
-        const row = document.createElement("div");
-        row.className = "row-card";
-        row.innerHTML = `
-          <div>
-            <strong>${v.name} · ${"❤️".repeat(Math.max(1, Math.min(5, Math.ceil(hearts / 2))))} (${hearts}/10)</strong>
-            <small>${v.role} · Suka: ${v.fav.map((x) => ITEMS_META[x]?.name || x).join(", ")}</small>
+          <div class="card">
+            <strong>🐄 Tambah Sapi Perah</strong>
+            <span>Menghasilkan susu segar bernilai tinggi.</span>
+            <button onclick="buyAnimal('cow', 700)" ${state.gold >= 700 ? '' : 'disabled'}>Beli Sapi (700 G)</button>
           </div>
-          <div style="display:flex;gap:6px;">
-            <button class="small-btn sapa-btn">Sapa</button>
-            <button class="small-btn gift-btn" ${alreadyGifted || !chosenGift ? "disabled" : ""}>
-              ${alreadyGifted ? "Sudah Diberi" : `Beri ${chosenGift ? ITEMS_META[chosenGift].em : "🎁"}`}
+        </div>`;
+      } else if (type === 'blacksmith') {
+        title.textContent = '⚒️ Pandai Besi Pak Budi (Upgrade Alat s/d Lv.3)';
+        const tools = [
+          { key: 'hoe', name: 'Cangkul Baja' },
+          { key: 'water', name: 'Penyiram Besar' },
+          { key: 'axe', name: 'Kapak Tebang' },
+          { key: 'pickaxe', name: 'Beliung Tambang' },
+          { key: 'rod', name: 'Joran Pancing' }
+        ];
+        body.innerHTML = `<div class="grid-cards">` + tools.map(t => {
+          const lvl = state.toolLevels[t.key];
+          const costGold = lvl * 300;
+          const costOre = lvl * 2;
+          const maxed = lvl >= 3;
+          const canUp = !maxed && state.gold >= costGold && (state.inventory.ore || 0) >= costOre;
+          return `<div class="card">
+            <strong>${t.name} (Lv.${lvl})</strong>
+            <span>${maxed ? 'Level Maksimal Tercapai!' : `Syarat: ${costGold} G + ${costOre} Bijih Besi`}</span>
+            <button onclick="upgradeTool('${t.key}')" ${canUp ? '' : 'disabled'}>${maxed ? 'Maksimal' : `Upgrade ke Lv.${lvl + 1}`}</button>
+          </div>`;
+        }).join('') + `</div>`;
+      } else if (type === 'barn') {
+        title.textContent = '🐄 Kandang Ternak (Ayam & Sapi)';
+        body.innerHTML = `<div class="grid-cards">` +
+          state.animals.chickens.map((c, idx) => `<div class="card">
+            <strong>🐔 Ayam ${c.name}</strong>
+            <span>Status: ${c.productReady ? '🥚 Telur Siap Ambil!' : (c.fed ? 'Sudah makan' : 'Lapar')}</span>
+            <button onclick="careAnimal('chickens', ${idx})">${c.productReady ? 'Ambil Telur' : 'Beri Pakan (Gratis)'}</button>
+          </div>`).join('') +
+          state.animals.cows.map((c, idx) => `<div class="card">
+            <strong>🐄 Sapi ${c.name}</strong>
+            <span>Status: ${c.productReady ? '🥛 Susu Siap Perah!' : (c.fed ? 'Sudah makan' : 'Lapar')}</span>
+            <button onclick="careAnimal('cows', ${idx})">${c.productReady ? 'Perah Susu' : 'Beri Rumput'}</button>
+          </div>`).join('') + `</div>`;
+      } else if (type === 'artisan') {
+        title.textContent = '🍯 Sarang Lebah & Mesin Artisan';
+        const a = state.artisan;
+        body.innerHTML = `<div class="grid-cards">
+          <div class="card">
+            <strong>🐝 Sarang Lebah Madu</strong>
+            <span>${a.beehive.ready ? 'Madu Artisan siap dipanen!' : 'Memproduksi madu otomatis setiap pagi.'}</span>
+            <button onclick="collectArtisan('beehive')" ${a.beehive.ready ? '' : 'disabled'}>Ambil Madu Artisan</button>
+          </div>
+          <div class="card">
+            <strong>🍓 Pembuat Selai Artisan</strong>
+            <span>${a.jamMaker.ready ? 'Selai Stroberi siap!' : (a.jamMaker.active ? `Proses (${a.jamMaker.daysLeft} hari lagi)` : 'Bahan: 2 Stroberi Merah')}</span>
+            <button onclick="useArtisan('jamMaker')" ${(a.jamMaker.ready || (!a.jamMaker.active && (state.inventory.berry || 0) >= 2)) ? '' : 'disabled'}>
+              ${a.jamMaker.ready ? 'Ambil Selai' : 'Olah 2 Stroberi'}
             </button>
           </div>
-        `;
-        row.querySelector(".sapa-btn").addEventListener("click", () => {
-          sfx.step();
-          showToast(`💬 ${v.name}: "Selamat ${info.season} di Lembah Harmoni, semoga panenmu melimpah!"`);
-        });
-        row.querySelector(".gift-btn").addEventListener("click", () => {
-          if (alreadyGifted || !chosenGift) return;
-          state.inventory[chosenGift] -= 1;
-          state.giftedToday[v.id] = true;
-          const isFav = v.fav.includes(chosenGift);
-          const gain = (isFav ? 2 : 1) + festHeart;
-          state.affection[v.id] = Math.min(10, hearts + gain);
-          sfx.harvest();
-          renderHotbar();
-          saveState();
-          showToast(`🎁 Memberi ${ITEMS_META[chosenGift].name} ke ${v.name} (+${gain} hati)!`);
-          document.getElementById("btnSocial").click();
-        });
-        body.appendChild(row);
-      });
-    });
-  });
+          <div class="card">
+            <strong>🌾 Penggiling Tepung</strong>
+            <span>${a.mill.ready ? 'Tepung Halus siap!' : (a.mill.active ? `Proses (${a.mill.daysLeft} hari lagi)` : 'Bahan: 2 Gandum Emas')}</span>
+            <button onclick="useArtisan('mill')" ${(a.mill.ready || (!a.mill.active && (state.inventory.wheat || 0) >= 2)) ? '' : 'disabled'}>
+              ${a.mill.ready ? 'Ambil Tepung' : 'Giling 2 Gandum'}
+            </button>
+          </div>
+        </div>`;
+      } else if (type === 'shipping') {
+        const fest = getActiveFestival();
+        const mult = fest ? fest.bonusSell : 1;
+        title.textContent = `📦 Kotak Jual Hasil Bumi (Bonus Hari Ini: x${mult.toFixed(2)})`;
+        const sellables = Object.keys(state.inventory).filter(k => ITEMS_META[k] && !k.startsWith('seed_'));
+        body.innerHTML = sellables.length === 0
+          ? `<p>Tas hasil bumi masih kosong. Panen tanaman, pancing ikan, atau olah produk artisan!</p>`
+          : `<div class="grid-cards">` + sellables.map(k => {
+              const qty = state.inventory[k];
+              const price = Math.round(ITEMS_META[k].sell * mult);
+              return `<div class="card">
+                <strong>${ITEMS_META[k].name} (x${qty})</strong>
+                <span>Harga Jual: ${price} G / unit</span>
+                <button onclick="sellItem('${k}')">Jual 1 (+${price} G)</button>
+              </div>`;
+            }).join('') + `</div>`;
+      } else if (type === 'bag') {
+        title.textContent = '🎒 Isi Tas & Konsumsi Makanan';
+        const keysInv = Object.keys(state.inventory);
+        body.innerHTML = keysInv.length === 0 ? '<p>Tas kosong.</p>' : `<div class="grid-cards">` + keysInv.map(k => {
+          const m = ITEMS_META[k] || { name: k };
+          return `<div class="card">
+            <strong>${m.name}</strong>
+            <span>Jumlah: ${state.inventory[k]}</span>
+            ${m.stamina ? `<button onclick="eatFood('${k}')">Makan (+${m.stamina} Stamina)</button>` : ''}
+          </div>`;
+        }).join('') + `</div>`;
+      } else if (type === 'quests') {
+        title.textContent = '📜 Papan Misi Warga Lembah Harmoni';
+        body.innerHTML = `<div class="grid-cards">` + state.quests.map(q => {
+          const done = q.progress >= q.target;
+          return `<div class="card">
+            <strong>${q.title}</strong>
+            <span>Progres: ${q.progress}/${q.target} • Hadiah: ${q.reward} G</span>
+            <button onclick="claimQuest('${q.id}')" ${(done && !q.claimed) ? '' : 'disabled'}>
+              ${q.claimed ? 'Sudah Diklaim' : (done ? 'Klaim Hadiah!' : 'Dalam Proses')}
+            </button>
+          </div>`;
+        }).join('') + `</div>`;
+      } else if (type === 'calendar') {
+        title.textContent = '🗓️ Kalender Festival & Event Harian';
+        body.innerHTML = `<div class="grid-cards">` + FESTIVALS.map(f => `
+          <div class="card">
+            <strong>${f.name}</strong>
+            <span>Jadwal: ${SEASONS[f.season]} • Hari ke-${f.day}</span>
+            <span>${f.desc}</span>
+          </div>`).join('') + `</div>`;
+      } else if (type === 'fullmap') {
+        title.textContent = '🗺️ Peta Lokasi HD — Lembah Harmoni 3D';
+        body.innerHTML = `
+          <canvas id="fullMapCanvas" width="560" height="560"></canvas>
+          <p style="margin-top:10px;font-size:13px;color:#cbd5e1;text-align:center;">
+            Titik Kuning = Posisi Kamu • Garis Abu-Abu = Jalan Batu HD • Ikon Gedung = Rumah, Kebun, Kandang, Toko, Pandai Besi & Pemandian Air Panas
+          </p>`;
+        renderHDMapCanvas(document.getElementById('fullMapCanvas'), true);
+      }
+    }
 
-  document.getElementById("btnUpgrade").addEventListener("click", () => {
-    openModal("🏡 Perluasan Bangunan, Alat & Ternak", (body) => {
-      const upgrades = [
-        {
-          title: `Upgrade Perkakas (Saat ini Lv.${state.toolLv})`,
-          desc: "Biaya 450G + 3 Kayu Gaharu · Menambah daya tebang & tambang",
-          can: state.toolLv < 3 && state.gold >= 450 && (state.inventory.gaharu || 0) >= 3,
-          run: () => {
-            state.gold -= 450;
-            state.inventory.gaharu -= 3;
-            state.toolLv += 1;
-            showToast(`🔨 Perkakas naik ke Lv.${state.toolLv}!`);
-          }
-        },
-        {
-          title: `Perluasan Kandang & Tambah Ternak (Kapasitas ${state.animals.length}/6)`,
-          desc: "Biaya 500G + 2 Kayu Gaharu · Menambah sapi/ayam penghasil susu & telur",
-          can: state.animals.length < 6 && state.gold >= 500 && (state.inventory.gaharu || 0) >= 2,
-          run: () => {
-            state.gold -= 500;
-            state.inventory.gaharu -= 2;
-            state.barnLv = Math.max(2, state.barnLv + 1);
-            const isCow = state.animals.length % 2 === 1;
-            const idx = state.animals.length + 1;
-            state.animals.push({
-              id: `a_${Date.now()}_${idx}`,
-              type: isCow ? "cow" : "chicken",
-              name: isCow ? `Moo-${idx}` : `Chick-${idx}`,
-              x: -9 + (idx % 3) * 1.4,
-              z: 6.5 + Math.floor(idx / 3) * 1.3,
-              fed: false,
-              produced: false
-            });
-            syncAnimalMeshes();
-            showToast(`🐄 Ternak baru bergabung ke kandang!`);
-          }
-        },
-        {
-          title: `Perluasan Rumah & Energi Maks (Saat ini ${state.maxEnergy} Energi)`,
-          desc: "Biaya 600G + 2 Bijih Perak · Menambah kapasitas energi +20",
-          can: state.houseLv < 3 && state.gold >= 600 && (state.inventory.silver_ore || 0) >= 2,
-          run: () => {
-            state.gold -= 600;
-            state.inventory.silver_ore -= 2;
-            state.houseLv += 1;
-            state.maxEnergy += 20;
-            state.energy = state.maxEnergy;
-            showToast(`🏡 Rumah diperluas! Energi maks kini ${state.maxEnergy}.`);
-          }
-        },
-        {
-          title: state.sprinklerUnlocked ? "Sprinkler Otomatis (Aktif)" : "Pasang Sprinkler Otomatis 3×3",
-          desc: "Biaya 550G + 2 Bijih Perak · Menyiram lahan otomatis tiap pagi",
-          can: !state.sprinklerUnlocked && state.gold >= 550 && (state.inventory.silver_ore || 0) >= 2,
-          run: () => {
-            state.gold -= 550;
-            state.inventory.silver_ore -= 2;
-            state.sprinklerUnlocked = true;
-            showToast("💦 Sprinkler Otomatis terpasang!");
-          }
-        }
+    function closeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
+
+    function buySeed(k) {
+      const m = ITEMS_META[k];
+      if (state.gold < m.buy) return;
+      state.gold -= m.buy;
+      addItem(k, 1);
+      updateHUD(); openModal('shop');
+    }
+    function buyAnimal(kind, price) {
+      if (state.gold < price) return;
+      state.gold -= price;
+      if (kind === 'chicken') state.animals.chickens.push({ id: 'c' + Date.now(), name: 'Pipi', fed: false, productReady: false });
+      else state.animals.cows.push({ id: 'm' + Date.now(), name: 'Bela', fed: false, productReady: false });
+      showToast('🎉 Hewan ternak baru ditambahkan ke kandang!');
+      updateHUD(); openModal('shop');
+    }
+    function upgradeTool(key) {
+      const lvl = state.toolLevels[key];
+      const costGold = lvl * 300, costOre = lvl * 2;
+      if (lvl >= 3 || state.gold < costGold || !consumeItem('ore', costOre)) return;
+      state.gold -= costGold;
+      state.toolLevels[key] = lvl + 1;
+      buildToolbar(); updateHUD(); openModal('blacksmith');
+      showToast(`⚒️ Alat berhasil di-upgrade ke Level ${lvl + 1}!`);
+    }
+    function careAnimal(group, idx) {
+      const a = state.animals[group][idx];
+      if (a.productReady) {
+        a.productReady = false;
+        addItem(group === 'chickens' ? 'egg' : 'milk', 1);
+        showToast(group === 'chickens' ? '🥚 Mengambil 1 Telur Ayam!' : '🥛 Memerah 1 Susu Sapi!');
+      } else {
+        a.fed = true;
+        showToast(`🌾 ${a.name} sudah diberi makan!`);
+      }
+      updateHUD(); openModal('barn');
+    }
+    function collectArtisan(key) {
+      if (key === 'beehive' && state.artisan.beehive.ready) {
+        state.artisan.beehive.ready = false;
+        addItem('honey', 1);
+        showToast('🍯 Memanen 1 Madu Artisan!');
+      }
+      updateHUD(); openModal('artisan');
+    }
+    function useArtisan(key) {
+      const a = state.artisan[key];
+      if (a.ready) {
+        a.ready = false; a.active = false;
+        addItem(key === 'jamMaker' ? 'jam' : 'flour', 1);
+        showToast(key === 'jamMaker' ? '🍓 Mengambil Selai Stroberi!' : '🌾 Mengambil Tepung Halus!');
+      } else if (!a.active) {
+        const req = key === 'jamMaker' ? 'berry' : 'wheat';
+        if (!consumeItem(req, 2)) return;
+        a.active = true; a.daysLeft = 1;
+        showToast('⚙️ Mesin artisan mulai memproses (selesai besok pagi)!');
+      }
+      updateHUD(); openModal('artisan');
+    }
+    function cookStew() {
+      if (!consumeItem('turnip', 1) || !consumeItem('corn', 1)) return;
+      addItem('stew', 1);
+      showToast('🍲 Berhasil memasak Sup Hangat Panen!');
+      updateHUD(); openModal('house');
+    }
+    function eatFood(k) {
+      if (!consumeItem(k, 1)) return;
+      state.stamina = Math.min(state.maxStamina, state.stamina + ITEMS_META[k].stamina);
+      showToast(`😋 Stamina pulih +${ITEMS_META[k].stamina}!`);
+      updateHUD(); openModal('bag');
+    }
+    function sellItem(k) {
+      if (!consumeItem(k, 1)) return;
+      const fest = getActiveFestival();
+      const earn = Math.round(ITEMS_META[k].sell * (fest ? fest.bonusSell : 1));
+      state.gold += earn;
+      showToast(`💰 Terjual +${earn} G!`);
+      updateHUD(); openModal('shipping');
+    }
+    function claimQuest(id) {
+      const q = state.quests.find(x => x.id === id);
+      if (!q || q.claimed || q.progress < q.target) return;
+      q.claimed = true;
+      state.gold += q.reward;
+      showToast(`🏆 Misi selesai! +${q.reward} G`);
+      updateHUD(); openModal('quests');
+    }
+
+    // =========================================================================
+    // 13. MINIMAP HD & PETA LOKASI DETAIL (REAL-TIME)
+    // =========================================================================
+    const minimapCanvas = document.getElementById('minimapCanvas');
+
+    function renderHDMapCanvas(targetCanvas, showFullLabels = false) {
+      if (!targetCanvas) return;
+      const ctx = targetCanvas.getContext('2d');
+      const W = targetCanvas.width, H = targetCanvas.height;
+      const mapScale = W / 90; // Dunia -45 .. +45
+      const toX = wx => (wx + 45) * mapScale;
+      const toY = wz => (wz + 45) * mapScale;
+
+      // Latar rumput HD dengan grid kontur
+      ctx.fillStyle = '#244229';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let g = -40; g <= 40; g += 10) {
+        ctx.beginPath(); ctx.moveTo(toX(g), 0); ctx.lineTo(toX(g), H); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, toY(g)); ctx.lineTo(W, toY(g)); ctx.stroke();
+      }
+
+      // Zona Hutan & Tambang (Barat)
+      ctx.fillStyle = '#17301c';
+      ctx.fillRect(toX(-42), toY(-36), 24 * mapScale, 46 * mapScale);
+
+      // Sungai Selatan
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(0, toY(29), W, 16 * mapScale);
+
+      // Pemandian Air Panas
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(toX(29), toY(-26), 4.6 * mapScale, 0, Math.PI * 2); ctx.fill();
+
+      // Kebun 10x10
+      ctx.fillStyle = '#784b2a';
+      ctx.fillRect(toX(-23), toY(7), 13.5 * mapScale, 13.5 * mapScale);
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(toX(-23), toY(7), 13.5 * mapScale, 13.5 * mapScale);
+
+      // Jalanan Batu HD pada Peta
+      ctx.fillStyle = '#b8afa2';
+      ROAD_SEGMENTS.forEach(s => {
+        ctx.fillRect(toX(s.x - s.w / 2), toY(s.z - s.d / 2), s.w * mapScale, s.d * mapScale);
+      });
+
+      // Bangunan & Landmark
+      const landmarks = [
+        { x: 0, z: -3, color: '#f59e0b', tag: '🏠 Rumah' },
+        { x: -16, z: -5, color: '#ef4444', tag: '🐄 Kandang' },
+        { x: 15, z: -5, color: '#3b82f6', tag: '🏪 Toko' },
+        { x: 29, z: -12, color: '#94a3b8', tag: '⚒️ Besi' },
+        { x: 29, z: -26, color: '#7dd3fc', tag: '♨️ Onsen' },
+        { x: -16, z: 14, color: '#a3e635', tag: '🌱 Kebun' },
+        { x: -29, z: -18, color: '#4ade80', tag: '🌲 Hutan/Tambang' },
+        { x: 0, z: 28, color: '#38bdf8', tag: '🎣 Sungai' }
       ];
 
-      upgrades.forEach((u) => {
-        const row = document.createElement("div");
-        row.className = "row-card";
-        row.innerHTML = `
-          <div><strong>${u.title}</strong><small>${u.desc}</small></div>
-          <button class="small-btn" ${!u.can ? "disabled" : ""}>Bangun</button>
-        `;
-        row.querySelector("button").addEventListener("click", () => {
-          if (!u.can) return;
-          u.run();
-          sfx.coin();
-          updateHud();
-          renderHotbar();
-          saveState();
-          document.getElementById("btnUpgrade").click();
-        });
-        body.appendChild(row);
+      landmarks.forEach(lm => {
+        const lx = toX(lm.x), ly = toY(lm.z);
+        ctx.fillStyle = lm.color;
+        ctx.beginPath(); ctx.arc(lx, ly, showFullLabels ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = showFullLabels ? 'bold 13px sans-serif' : 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(lm.tag, lx, ly - (showFullLabels ? 11 : 8));
       });
-    });
-  });
 
-  document.getElementById("btnFestival").addEventListener("click", () => {
-    openModal("🎪 Kalender & Festival Desa", (body) => {
-      const info = getSeasonInfo(state.day);
-      const activeFest = info.festival;
-      const canClaim = activeFest && state.festivalClaimedDay !== state.day;
+      // Posisi & Arah Hadap Pemain
+      const px = toX(playerGroup.position.x), py = toY(playerGroup.position.z);
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(-playerGroup.rotation.y);
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.moveTo(0, 9);
+      ctx.lineTo(-6, -6);
+      ctx.lineTo(6, -6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.restore();
+    }
 
-      const cur = document.createElement("div");
-      cur.className = "row-card";
-      cur.innerHTML = `
-        <div>
-          <strong>${activeFest ? `🎉 ${activeFest.name}` : `Hari ke-${info.dayInSeason} · Musim ${info.season}`}</strong>
-          <small>${activeFest ? activeFest.bonus : "Festival desa diadakan setiap tanggal 7 dan 14 di tiap musim."}</small>
-        </div>
-        ${activeFest ? `<button class="small-btn" ${!canClaim ? "disabled" : ""}>${canClaim ? "Klaim +200G" : "Diklaim"}</button>` : ""}
-      `;
-      if (activeFest && canClaim) {
-        cur.querySelector("button").addEventListener("click", () => {
-          state.gold += 200;
-          state.festivalClaimedDay = state.day;
-          sfx.coin();
-          updateHud();
-          saveState();
-          showToast("🎊 Bonus festival +200G diterima!");
-          document.getElementById("btnFestival").click();
-        });
+    // =========================================================================
+    // 14. UPDATE HUD, TOOLBAR & LOOP ANIMASI UTAMA
+    // =========================================================================
+    function buildToolbar() {
+      const tb = document.getElementById('toolbar');
+      tb.innerHTML = TOOLS_LIST.map(t => {
+        const isSeed = t.id.startsWith('seed_');
+        const sub = isSeed ? `x${state.inventory[t.id] || 0}` : (state.toolLevels[t.id] ? `Lv.${state.toolLevels[t.id]}` : '');
+        return `<button class="tool-btn ${state.selectedTool === t.id ? 'active' : ''}" onclick="selectTool('${t.id}')">
+          <span>${t.icon} ${t.name}</span>
+          <span class="tool-lvl">${sub}</span>
+        </button>`;
+      }).join('');
+    }
+    function selectTool(id) { state.selectedTool = id; buildToolbar(); }
+
+    function getCurrentZoneName(x, z) {
+      if (z > 23) return 'Dermaga Sungai Selatan';
+      if (x < -10 && z > 5) return 'Kebun 10x10';
+      if (x < -10 && z < -2 && x > -22) return 'Area Kandang Ternak';
+      if (x <= -22) return 'Hutan Kayu & Tambang Barat';
+      if (x > 22 && z < -20) return 'Pemandian Air Panas';
+      if (x > 22) return 'Bengkel Pandai Besi';
+      if (x > 9) return 'Area Toko Desa';
+      return 'Halaman Rumah & Artisan';
+    }
+
+    function updateHUD() {
+      const hrs = String(Math.floor(state.timeMinutes / 60) % 24).padStart(2, '0');
+      const mins = String(Math.floor(state.timeMinutes % 60)).padStart(2, '0');
+      document.getElementById('hudDate').textContent = `${SEASONS[state.season]} • Hari ${state.day}`;
+      document.getElementById('hudClock').textContent = `${hrs}:${mins} • ${state.weather}`;
+      document.getElementById('hudGold').textContent = `💰 ${state.gold} G`;
+      document.getElementById('staminaBar').style.width = `${(state.stamina / state.maxStamina) * 100}%`;
+      document.getElementById('hudPet').textContent = `🐶 ${state.pet.name}: ${state.pet.affection}%`;
+
+      const fest = getActiveFestival();
+      document.getElementById('hudEvent').textContent = fest
+        ? `🎉 FESTIVAL: ${fest.name} — ${fest.desc}`
+        : `📅 Info Harian: Cuaca ${state.weather} • Cek Papan Misi & Sarang Lebah!`;
+
+      document.getElementById('zoneLabel').textContent = `📍 ${getCurrentZoneName(playerGroup.position.x, playerGroup.position.z)}`;
+      buildToolbar();
+    }
+    updateHUD();
+
+    let lastTime = performance.now();
+    let autoSaveTimer = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // Waktu berjalan perlahan (1 detik nyata = 2 menit game)
+      state.timeMinutes += dt * 2;
+      if (state.timeMinutes >= 1440) state.timeMinutes -= 1440;
+
+      // Pencahayaan Siang / Senja / Malam
+      const hour = (state.timeMinutes / 60) % 24;
+      const isNight = hour >= 19 || hour < 5;
+      const sunFactor = Math.max(0.18, Math.sin(((hour - 5) / 14) * Math.PI));
+      sunLight.intensity = isNight ? 0.25 : 0.4 + sunFactor * 1.15;
+      hemiLight.intensity = isNight ? 0.32 : 0.72;
+      scene.background.setHex(isNight ? 0x0f172a : (state.weather === 'Hujan' ? 0x64748b : 0x8ecae6));
+      scene.fog.color.copy(scene.background);
+
+      streetLamps.forEach(l => {
+        l.ptLight.intensity = isNight ? 1.8 : 0;
+        l.bulbMat.emissiveIntensity = isNight ? 1.4 : 0.2;
+      });
+      buildingWindows.forEach(w => { w.emissiveIntensity = isNight ? 1.1 : 0.15; });
+
+      // Gerak Pemain
+      let mx = joyVec.x, mz = joyVec.y;
+      if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+
+      const len = Math.hypot(mx, mz);
+      if (len > 0.05) {
+        mx /= len; mz /= len;
+        const speed = 7.4 * dt;
+        const nx = playerGroup.position.x + mx * speed;
+        const nz = playerGroup.position.z + mz * speed;
+        if (canMoveTo(nx, playerGroup.position.z)) playerGroup.position.x = nx;
+        if (canMoveTo(playerGroup.position.x, nz)) playerGroup.position.z = nz;
+        playerGroup.rotation.y = Math.atan2(mx, mz);
+        playerGroup.position.y = Math.abs(Math.sin(now * 0.012)) * 0.09;
+      } else {
+        playerGroup.position.y = 0;
       }
-      body.appendChild(cur);
-    });
-  });
 
-  // Sleep & Advance Day
-  function advanceDay() {
-    const prevSeason = getSeasonInfo(state.day).season;
-    state.day += 1;
-    const nextInfo = getSeasonInfo(state.day);
-    state.minutesOfDay = 360;
-    state.energy = state.maxEnergy;
-    state.giftedToday = {};
-    state.buff = null;
+      // Piko mengikuti pemain
+      const pdx = playerGroup.position.x - petGroup.position.x;
+      const pdz = playerGroup.position.z - petGroup.position.z;
+      const pdist = Math.hypot(pdx, pdz);
+      if (pdist > 2.1) {
+        petGroup.position.x += (pdx / pdist) * 5.2 * dt;
+        petGroup.position.z += (pdz / pdist) * 5.2 * dt;
+        petGroup.rotation.y = Math.atan2(pdx, pdz);
+      }
 
-    // Weather roll
-    const wRoll = Math.random();
-    state.weather = nextInfo.season === "Dingin"
-      ? (wRoll < 0.45 ? "Bersalju" : "Cerah")
-      : (wRoll < 0.25 ? "Hujan" : "Cerah");
+      // Update Posisi Interactable Piko
+      const petInter = interactables.find(i => i.dynamicPet);
+      if (petInter) { petInter.x = petGroup.position.x; petInter.z = petGroup.position.z; }
 
-    // Advance crops & reset watered status
-    Object.keys(state.plots).forEach((key) => {
-      const p = state.plots[key];
-      if (!p) return;
-      if (p.cropId && CROPS[p.cropId]) {
-        const crop = CROPS[p.cropId];
-        if (!crop.seasons.includes(nextInfo.season)) {
-          p.cropId = null;
-          p.daysGrown = 0;
-        } else if (p.watered || state.weather === "Hujan") {
-          p.daysGrown = (p.daysGrown || 0) + 1;
+      // Deteksi Kotak Target Kebun 10x10 di depan pemain
+      const lookX = playerGroup.position.x + Math.sin(playerGroup.rotation.y) * 1.1;
+      const lookZ = playerGroup.position.z + Math.cos(playerGroup.rotation.y) * 1.1;
+      hoveredFarmIdx = -1;
+      let bestDist = 1.1;
+      for (let i = 0; i < 100; i++) {
+        const dTile = Math.hypot(farmMeshes[i].wx - lookX, farmMeshes[i].wz - lookZ);
+        if (dTile < bestDist) { bestDist = dTile; hoveredFarmIdx = i; }
+      }
+      if (hoveredFarmIdx >= 0) {
+        targetBox.visible = true;
+        targetBox.position.set(farmMeshes[hoveredFarmIdx].wx, 0.16, farmMeshes[hoveredFarmIdx].wz);
+      } else {
+        targetBox.visible = false;
+      }
+
+      // Deteksi Interaksi Terdekat
+      nearestInteractable = null;
+      let minInterDist = Infinity;
+      for (const it of interactables) {
+        if (it.type === 'forage' && forageNodes[it.refIdx].collected) continue;
+        const dist = Math.hypot(it.x - playerGroup.position.x, it.z - playerGroup.position.z);
+        if (dist <= it.radius && dist < minInterDist) {
+          minInterDist = dist;
+          nearestInteractable = it;
         }
       }
-      p.watered = state.sprinklerUnlocked || state.weather === "Hujan";
-    });
-
-    // Animals produce daily goods
-    state.animals.forEach((a) => {
-      if (a.type === "cow") {
-        state.inventory.milk = (state.inventory.milk || 0) + 1;
+      const promptEl = document.getElementById('contextPrompt');
+      if (nearestInteractable) {
+        promptEl.style.display = 'block';
+        promptEl.textContent = `Tekan [E] • ${nearestInteractable.label}`;
       } else {
-        state.inventory.egg = (state.inventory.egg || 0) + 1;
+        promptEl.style.display = 'none';
       }
+
+      // Kamera Smooth Mengikuti Pemain
+      camera.position.lerp(new THREE.Vector3(playerGroup.position.x, 16.5, playerGroup.position.z + 20.5), 0.1);
+      camera.lookAt(playerGroup.position.x, 1.0, playerGroup.position.z - 1.5);
+
+      renderHDMapCanvas(minimapCanvas, false);
+
+      autoSaveTimer += dt;
+      if (autoSaveTimer >= 12) {
+        autoSaveTimer = 0;
+        saveGame(false);
+        updateHUD();
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Regenerate depleted forest/ore nodes
-    state.nodes.forEach((n) => {
-      if (n.hp <= 0 && n.regenDay > 0 && state.day >= n.regenDay) {
-        n.hp = n.kind === "ore_gold" ? 4 : 3;
-        n.regenDay = 0;
-      }
-    });
-
-    if (prevSeason !== nextInfo.season) {
-      showToast(`🍂 Musim berganti ke ${nextInfo.season}! Hari ${state.day} dimulai.`);
-    } else {
-      showToast(`🌅 Selamat pagi! Hari ${state.day} (${nextInfo.season} · ${state.weather}).`);
-    }
-
-    refreshAllPlots();
-    syncNodeVisuals();
-    updateEnvironmentAtmosphere();
-    updateHud();
-    renderHotbar();
-    saveState();
-
-    window.ZanvoraBridge.notifyDayComplete();
-  }
-
-  document.getElementById("btnSleep").addEventListener("click", () => {
-    sfx.harvest();
-    advanceDay();
-  });
-
-  document.getElementById("btnMount").addEventListener("click", () => {
-    state.horseMounted = !state.horseMounted;
-    if (state.horseMounted) {
-      state.horsePos.x = state.playerPos.x;
-      state.horsePos.z = state.playerPos.z;
-    } else {
-      state.horsePos.x = state.playerPos.x + 1.1;
-      state.horsePos.z = state.playerPos.z + 0.8;
-    }
-    sfx.whistle();
-    updateHud();
-    updateContextHint();
-    saveState();
-    showToast(state.horseMounted ? "🐎 Menaiki kuda! Gerak lebih cepat." : "🐎 Turun dari kuda.");
-  });
-
-  const audioBtn = document.getElementById("btnAudio");
-  audioBtn.addEventListener("click", () => {
-    audioEnabled = !audioEnabled;
-    audioBtn.textContent = audioEnabled ? "🔊 Suara" : "🔇 Bisukan";
-    audioBtn.classList.toggle("active", audioEnabled);
-  });
-
-  // Controls: Keyboard, Virtual Joystick, Camera, Raycast Click
-  const keysDown = new Set();
-  window.addEventListener("keydown", (e) => {
-    keysDown.add(e.key.toLowerCase());
-    if (e.code === "Space" || e.key.toLowerCase() === "e") {
-      e.preventDefault();
-      const p = state.playerPos;
-      const fx = p.x + Math.sin(playerYaw) * 1.4;
-      const fz = p.z + Math.cos(playerYaw) * 1.4;
-      performActionAtWorld(fx, fz);
-    } else if (e.key.toLowerCase() === "q") {
-      camYaw += 0.24;
-    } else if (e.key.toLowerCase() === "r") {
-      camYaw -= 0.24;
-    } else if (e.key >= "1" && e.key <= "9") {
-      const idx = Number(e.key) - 1;
-      state.selectedSlot = idx;
-      renderHotbar();
-      updateContextHint();
-    }
-  });
-  window.addEventListener("keyup", (e) => keysDown.delete(e.key.toLowerCase()));
-
-  // Joystick
-  const joyZone = document.getElementById("joyZone");
-  const joyKnob = document.getElementById("joyKnob");
-  let joyActiveId = null;
-  let joyVec = { x: 0, y: 0 };
-
-  function updateJoyKnob(dx, dy) {
-    const maxR = 34;
-    const dist = Math.hypot(dx, dy);
-    const clamped = Math.min(dist, maxR);
-    const angle = Math.atan2(dy, dx);
-    const kx = Math.cos(angle) * clamped;
-    const ky = Math.sin(angle) * clamped;
-    joyKnob.style.transform = `translate(${kx}px, ${ky}px)`;
-    joyVec.x = dist > 4 ? (Math.cos(angle) * (clamped / maxR)) : 0;
-    joyVec.y = dist > 4 ? (Math.sin(angle) * (clamped / maxR)) : 0;
-  }
-
-  joyZone.addEventListener("pointerdown", (e) => {
-    joyActiveId = e.pointerId;
-    joyZone.setPointerCapture(e.pointerId);
-    const rect = joyZone.getBoundingClientRect();
-    updateJoyKnob(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
-  });
-  joyZone.addEventListener("pointermove", (e) => {
-    if (e.pointerId !== joyActiveId) return;
-    const rect = joyZone.getBoundingClientRect();
-    updateJoyKnob(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2));
-  });
-  function releaseJoy(e) {
-    if (e.pointerId !== joyActiveId) return;
-    joyActiveId = null;
-    updateJoyKnob(0, 0);
-  }
-  joyZone.addEventListener("pointerup", releaseJoy);
-  joyZone.addEventListener("pointercancel", releaseJoy);
-
-  // Camera buttons & drag orbit
-  let camYaw = 0.65;
-  let camDist = 14.5;
-  let playerYaw = 0;
-  let moveTarget = null;
-
-  document.getElementById("camRotL").addEventListener("click", () => { camYaw -= 0.35; });
-  document.getElementById("camRotR").addEventListener("click", () => { camYaw += 0.35; });
-  document.getElementById("camZoomIn").addEventListener("click", () => { camDist = Math.max(8, camDist - 2); });
-  document.getElementById("camZoomOut").addEventListener("click", () => { camDist = Math.min(24, camDist + 2); });
-
-  const raycaster = new THREE.Raycaster();
-  const pointerNdc = new THREE.Vector2();
-  let dragStart = null;
-  let isRightDrag = false;
-
-  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
-  canvas.addEventListener("pointerdown", (e) => {
-    dragStart = { x: e.clientX, y: e.clientY, time: performance.now() };
-    isRightDrag = e.button === 2;
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (!dragStart) return;
-    const dx = e.clientX - dragStart.x;
-    const dy = e.clientY - dragStart.y;
-    if (isRightDrag || Math.hypot(dx, dy) > 12) {
-      camYaw -= dx * 0.0065;
-      dragStart.x = e.clientX;
-      dragStart.y = e.clientY;
-    }
-  });
-  canvas.addEventListener("pointerup", (e) => {
-    if (!dragStart) return;
-    const moved = Math.hypot(e.clientX - dragStart.x, e.clientY - dragStart.y);
-    const elapsed = performance.now() - dragStart.time;
-    const wasRight = isRightDrag;
-    dragStart = null;
-    isRightDrag = false;
-
-    if (!wasRight && moved < 9 && elapsed < 360) {
-      const rect = canvas.getBoundingClientRect();
-      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-      raycaster.setFromCamera(pointerNdc, camera);
-      const hits = raycaster.intersectObject(ground, false);
-      if (hits.length > 0) {
-        performActionAtWorld(hits[0].point.x, hits[0].point.z);
-      }
-    }
-  });
-
-
-  // Inline PWA manifest & service worker for single-file repository deployment
-  (function() {
-    try {
-      const manifestObj = "{\n  \"name\": \"Lembah Harmoni 3D \u2014 Zanvora Studio\",\n  \"short_name\": \"Lembah Harmoni 3D\",\n  \"description\": \"Game simulasi pertanian, ternak, memancing, memasak, dan kehidupan desa 3D di portal Zanvora Studio.\",\n  \"start_url\": \"./index.html\",\n  \"scope\": \"./\",\n  \"display\": \"standalone\",\n  \"orientation\": \"any\",\n  \"background_color\": \"#102218\",\n  \"theme_color\": \"#2f6f44\",\n  \"lang\": \"id\",\n  \"categories\": [\n    \"games\",\n    \"simulation\"\n  ],\n  \"icons\": [\n    {\n      \"src\": \"./index.html\",\n      \"sizes\": \"192x192 512x512\",\n      \"type\": \"text/html\",\n      \"purpose\": \"any\"\n    }\n  ]\n}";
-      const mBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      const mUrl = URL.createObjectURL(mBlob);
-      let link = document.querySelector('link[rel="manifest"]');
-      if (!link) {
-        link = document.createElement("link");
-        link.rel = "manifest";
-        document.head.appendChild(link);
-      }
-      link.href = mUrl;
-    } catch (e) {}
-
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-      const swSourceCode = "const CACHE_VERSION = \"lh3d-repo-v1\";\nconst STATIC_ASSETS = [\n  \"./\",\n  \"./index.html\",\n  \"./manifest.json\"\n];\n\nself.addEventListener(\"install\", (event) => {\n  event.waitUntil(\n    caches\n      .open(CACHE_VERSION)\n      .then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))\n      .then(() => self.skipWaiting())\n  );\n});\n\nself.addEventListener(\"activate\", (event) => {\n  event.waitUntil(\n    caches\n      .keys()\n      .then((keys) =>\n        Promise.all(\n          keys\n            .filter((key) => key !== CACHE_VERSION)\n            .map((key) => caches.delete(key))\n        )\n      )\n      .then(() => self.clients.claim())\n  );\n});\n\nself.addEventListener(\"message\", (event) => {\n  if (event.data && event.data.type === \"SKIP_WAITING\") {\n    self.skipWaiting();\n  }\n});\n\nself.addEventListener(\"fetch\", (event) => {\n  const req = event.request;\n  if (req.method !== \"GET\") return;\n\n  const url = new URL(req.url);\n  if (url.origin !== self.location.origin) return;\n\n  const isHtmlNavigation =\n    req.mode === \"navigate\" ||\n    url.pathname.endsWith(\".html\") ||\n    url.pathname.endsWith(\"/\");\n\n  if (isHtmlNavigation) {\n    event.respondWith(\n      fetch(req)\n        .then((res) => {\n          if (res && res.ok) {\n            const copy = res.clone();\n            caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));\n          }\n          return res;\n        })\n        .catch(() =>\n          caches\n            .match(req)\n            .then((cached) => cached || caches.match(\"./index.html\"))\n        )\n    );\n    return;\n  }\n\n  event.respondWith(\n    caches.match(req).then((cached) => {\n      if (cached) return cached;\n      return fetch(req).then((res) => {\n        if (res && res.ok) {\n          const copy = res.clone();\n          caches.open(CACHE_VERSION).then((cache) => cache.put(req, copy));\n        }\n        return res;\n      });\n    })\n  );\n});\n";
-      window.addEventListener("load", () => {
-        const swBlob = new Blob([swSourceCode], { type: "application/javascript" });
-        const swBlobUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swBlobUrl, { scope: "./" }).then((reg) => {
-          if (reg.waiting) {
-            waitingWorker = reg.waiting;
-            pwaBanner.classList.add("show");
-          }
-          reg.addEventListener("updatefound", () => {
-            const nw = reg.installing;
-            if (!nw) return;
-            nw.addEventListener("statechange", () => {
-              if (nw.state === "installed" && navigator.serviceWorker.controller) {
-                waitingWorker = nw;
-                pwaBanner.classList.add("show");
-              }
-            });
-          });
-        }).catch(() => {});
-      });
-    }
-  })();
-
-  // Main animation & clock loop
-  let lastTime = performance.now();
-  let stepAccum = 0;
-
-  function tick(now) {
-    requestAnimationFrame(tick);
-    const dt = Math.min(0.08, (now - lastTime) / 1000);
-    lastTime = now;
-
-    // Advance in-game time (1 real sec = ~2.2 game mins)
-    state.minutesOfDay += dt * 2.2;
-    if (state.buff && state.buff.minutes > 0) {
-      state.buff.minutes = Math.max(0, state.buff.minutes - dt * 2.2);
-      if (state.buff.minutes <= 0) state.buff = null;
-    }
-    if (state.minutesOfDay >= 1440) {
-      advanceDay();
-    } else {
-      updateHud();
-    }
-
-    // Timing bar update
-    if (mgActive) {
-      mgActive.pos += mgActive.dir * dt * 78;
-      if (mgActive.pos >= 96) { mgActive.pos = 96; mgActive.dir = -1; }
-      if (mgActive.pos <= 2) { mgActive.pos = 2; mgActive.dir = 1; }
-      mgMarker.style.left = `${mgActive.pos}%`;
-    }
-
-    // Movement input
-    let ix = joyVec.x;
-    let iz = joyVec.y;
-    if (keysDown.has("w") || keysDown.has("arrowup")) iz -= 1;
-    if (keysDown.has("s") || keysDown.has("arrowdown")) iz += 1;
-    if (keysDown.has("a") || keysDown.has("arrowleft")) ix -= 1;
-    if (keysDown.has("d") || keysDown.has("arrowright")) ix += 1;
-
-    const inputLen = Math.hypot(ix, iz);
-    const speedMult = (state.horseMounted ? 1.48 : 1.0) * ((state.buff && state.buff.speed) ? state.buff.speed : 1.0);
-    const moveSpeed = 6.2 * speedMult;
-
-    if (inputLen > 0.05) {
-      moveTarget = null;
-      const nx = ix / Math.max(1, inputLen);
-      const nz = iz / Math.max(1, inputLen);
-      const forwardX = -Math.sin(camYaw);
-      const forwardZ = -Math.cos(camYaw);
-      const rightX = Math.cos(camYaw);
-      const rightZ = -Math.sin(camYaw);
-      const wx = rightX * nx - forwardX * nz;
-      const wz = rightZ * nx - forwardZ * nz;
-
-      state.playerPos.x = Math.max(-21, Math.min(13.2, state.playerPos.x + wx * moveSpeed * dt));
-      state.playerPos.z = Math.max(-21, Math.min(21, state.playerPos.z + wz * moveSpeed * dt));
-      playerYaw = Math.atan2(wx, wz);
-
-      stepAccum += dt * speedMult;
-      if (stepAccum > 0.34) {
-        stepAccum = 0;
-        sfx.step();
-        updateContextHint();
-      }
-    } else if (moveTarget) {
-      const dx = moveTarget.x - state.playerPos.x;
-      const dz = moveTarget.z - state.playerPos.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist > 0.2) {
-        const vx = dx / dist;
-        const vz = dz / dist;
-        state.playerPos.x = Math.max(-21, Math.min(13.2, state.playerPos.x + vx * moveSpeed * dt));
-        state.playerPos.z = Math.max(-21, Math.min(21, state.playerPos.z + vz * moveSpeed * dt));
-        playerYaw = Math.atan2(vx, vz);
-      } else {
-        moveTarget = null;
-        updateContextHint();
-      }
-    }
-
-    // Apply player & horse positions
-    playerGroup.position.set(state.playerPos.x, state.horseMounted ? 0.55 : 0, state.playerPos.z);
-    playerGroup.rotation.y = playerYaw;
-    if (state.horseMounted) {
-      state.horsePos.x = state.playerPos.x;
-      state.horsePos.z = state.playerPos.z;
-      horseMesh.rotation.y = playerYaw;
-    }
-    horseMesh.position.set(state.horsePos.x, 0, state.horsePos.z);
-
-    // Gentle animal idle bob
-    const tSec = now * 0.002;
-    animalMeshes.forEach((mesh, idx) => {
-      const hash = (typeof idx === "string" ? idx.charCodeAt(idx.length - 1) : 1);
-      mesh.position.y = Math.sin(tSec + hash) * 0.04;
-    });
-
-    // Seasonal particles drift
-    if (particles.visible) {
-      const arr = partGeo.attributes.position.array;
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        arr[i * 3 + 1] -= dt * (infoSeasonSpeed(state.day));
-        arr[i * 3] += Math.sin(tSec + i) * dt * 0.6;
-        if (arr[i * 3 + 1] < 0.2) {
-          arr[i * 3 + 1] = 14 + Math.random() * 4;
-          arr[i * 3] = state.playerPos.x + (Math.random() - 0.5) * 36;
-          arr[i * 3 + 2] = state.playerPos.z + (Math.random() - 0.5) * 36;
-        }
-      }
-      partGeo.attributes.position.needsUpdate = true;
-    }
-
-    updateEnvironmentAtmosphere();
-
-    // Follow camera
-    const cx = state.playerPos.x + Math.sin(camYaw) * camDist;
-    const cz = state.playerPos.z + Math.cos(camYaw) * camDist;
-    const cy = camDist * 0.78;
-    camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 8));
-    camera.lookAt(state.playerPos.x, 0.8, state.playerPos.z);
-
-    renderer.render(scene, camera);
-  }
-
-  function infoSeasonSpeed(day) {
-    const s = getSeasonInfo(day).season;
-    if (s === "Dingin") return 2.1;
-    if (s === "Gugur") return 1.5;
-    return 1.25;
-  }
-
-  window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
-  // Initial sync & start
-  refreshAllPlots();
-  syncNodeVisuals();
-  syncAnimalMeshes();
-  updateEnvironmentAtmosphere();
-  updateHud();
-  renderHotbar();
-  updateContextHint();
-  window.ZanvoraBridge.notifyLoaded();
-  requestAnimationFrame(tick);
-})();
-</script>
+    requestAnimationFrame(animate);
+  </script>
 </body>
 </html>
