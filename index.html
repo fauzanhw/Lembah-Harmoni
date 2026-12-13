@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Lembah Harmoni 3D — HD Edition</title>
+  <title>Lembah Harmoni — HD Edition (15 NPC & Rumah HD)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #101914; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #f4f7f2; }
@@ -16,21 +16,21 @@
       pointer-events: none; z-index: 10; gap: 10px;
     }
     .panel {
-      background: rgba(18, 28, 22, 0.86);
-      border: 1px solid rgba(186, 220, 175, 0.28);
+      background: rgba(18, 28, 22, 0.88);
+      border: 1px solid rgba(186, 220, 175, 0.3);
       backdrop-filter: blur(8px);
       border-radius: 14px;
       padding: 10px 14px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.35);
       pointer-events: auto;
     }
-    .stat-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; font-weight: 600; }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; font-weight: 600; }
     .badge {
       background: rgba(255,255,255,0.08);
       padding: 4px 9px; border-radius: 8px;
       display: inline-flex; align-items: center; gap: 5px;
     }
-    .bar-wrap { width: 110px; height: 9px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
+    .bar-wrap { width: 105px; height: 9px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, #4ade80, #a3e635); transition: width 0.2s; }
     .event-banner {
       margin-top: 6px; font-size: 12px; color: #fde047;
@@ -43,8 +43,8 @@
       display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px;
     }
     #minimapCanvas {
-      width: 164px; height: 164px; border-radius: 12px;
-      border: 2px solid rgba(212, 238, 198, 0.5);
+      width: 172px; height: 172px; border-radius: 12px;
+      border: 2px solid rgba(212, 238, 198, 0.55);
       background: #1a2d1f; cursor: pointer;
     }
     .minimap-caption { font-size: 11px; color: #cde2c5; font-weight: 600; }
@@ -53,10 +53,10 @@
     #hudBottom {
       position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
       display: flex; flex-direction: column; align-items: center; gap: 8px;
-      z-index: 10; pointer-events: none; width: min(96vw, 760px);
+      z-index: 10; pointer-events: none; width: min(96vw, 780px);
     }
     #contextPrompt {
-      background: rgba(15, 23, 19, 0.92);
+      background: rgba(15, 23, 19, 0.94);
       border: 1px solid #86efac;
       color: #ecfdf5; font-size: 13px; font-weight: 600;
       padding: 6px 14px; border-radius: 999px;
@@ -68,29 +68,29 @@
       pointer-events: auto;
     }
     .tool-btn {
-      background: rgba(22, 34, 27, 0.9);
+      background: rgba(22, 34, 27, 0.92);
       border: 1px solid rgba(255,255,255,0.18);
-      color: #eef5ec; padding: 7px 10px; border-radius: 11px;
+      color: #eef5ec; padding: 6px 10px; border-radius: 11px;
       font-size: 12px; font-weight: 600; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; min-width: 64px;
+      display: flex; flex-direction: column; align-items: center; min-width: 62px;
       transition: transform 0.12s, border-color 0.12s, background 0.12s;
     }
     .tool-btn.active {
-      border-color: #fde047; background: rgba(74, 112, 58, 0.92);
+      border-color: #fde047; background: rgba(74, 112, 58, 0.94);
       transform: translateY(-2px);
     }
     .tool-lvl { font-size: 10px; color: #fde047; }
 
-    /* Analog Virtual & Tombol Aksi Mobile */
+    /* Analog Virtual & Tombol Aksi */
     #joystickZone {
-      position: fixed; bottom: 86px; left: 18px; width: 116px; height: 116px;
+      position: fixed; bottom: 88px; left: 18px; width: 114px; height: 114px;
       border-radius: 50%; background: rgba(255,255,255,0.08);
       border: 2px solid rgba(255,255,255,0.22);
       z-index: 12; touch-action: none;
     }
     #joystickKnob {
-      position: absolute; top: 36px; left: 36px; width: 40px; height: 40px;
-      border-radius: 50%; background: rgba(163, 230, 53, 0.85);
+      position: absolute; top: 35px; left: 35px; width: 40px; height: 40px;
+      border-radius: 50%; background: rgba(163, 230, 53, 0.88);
       box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
     #mobileActions {
@@ -100,20 +100,20 @@
     .act-btn {
       width: 58px; height: 58px; border-radius: 50%;
       border: 2px solid rgba(255,255,255,0.3);
-      background: rgba(34, 62, 42, 0.9); color: #fff;
-      font-weight: 700; font-size: 12px; cursor: pointer;
+      background: rgba(34, 62, 42, 0.92); color: #fff;
+      font-weight: 700; font-size: 11px; cursor: pointer;
       box-shadow: 0 6px 16px rgba(0,0,0,0.4);
     }
     .act-btn:active { transform: scale(0.94); }
 
     /* Modal */
     #modalOverlay {
-      position: fixed; inset: 0; background: rgba(6, 11, 8, 0.72);
+      position: fixed; inset: 0; background: rgba(6, 11, 8, 0.74);
       display: none; align-items: center; justify-content: center;
       z-index: 30; padding: 16px;
     }
     #modalBox {
-      width: min(94vw, 680px); max-height: 84vh; overflow-y: auto;
+      width: min(94vw, 720px); max-height: 84vh; overflow-y: auto;
       background: #16221b; border: 1px solid rgba(187, 247, 208, 0.35);
       border-radius: 18px; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     }
@@ -125,7 +125,7 @@
       background: #dc2626; border: none; color: #fff; font-weight: 700;
       padding: 6px 12px; border-radius: 8px; cursor: pointer;
     }
-    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
     .card {
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
       border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
@@ -135,15 +135,15 @@
       background: #4ade80; color: #0b1910; font-weight: 700; cursor: pointer;
     }
     .card button:disabled { background: #475569; color: #cbd5e1; cursor: not-allowed; }
-    #fullMapCanvas { width: 100%; max-width: 520px; height: auto; border-radius: 14px; border: 2px solid #86efac; display: block; margin: 0 auto; }
+    #fullMapCanvas { width: 100%; max-width: 540px; height: auto; border-radius: 14px; border: 2px solid #86efac; display: block; margin: 0 auto; }
 
-    /* Toast Notifikasi */
+    /* Toast */
     #toastWrap {
       position: fixed; top: 96px; left: 50%; transform: translateX(-50%);
       display: flex; flex-direction: column; gap: 6px; z-index: 25; pointer-events: none;
     }
     .toast {
-      background: rgba(14, 24, 18, 0.94); border-left: 4px solid #4ade80;
+      background: rgba(14, 24, 18, 0.95); border-left: 4px solid #4ade80;
       padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
       box-shadow: 0 6px 18px rgba(0,0,0,0.4);
     }
@@ -162,9 +162,10 @@
         <span class="badge">⚡ <div class="bar-wrap"><div class="bar-fill" id="staminaBar" style="width:100%"></div></div></span>
         <span class="badge" id="hudPet">🐶 Piko: Senang</span>
       </div>
-      <div class="event-banner" id="hudEvent">📅 Event Hari Ini: Hari Pembukaan Lembah Harmoni (+20% Harga Jual)</div>
+      <div class="event-banner" id="hudEvent">📅 Event Hari Ini: Hari Pembukaan Lembah (+20% Harga Jual)</div>
       <div class="stat-row" style="margin-top:8px;">
         <button class="tool-btn" style="min-width:auto;padding:5px 9px;" onclick="openModal('bag')">🎒 Tas</button>
+        <button class="tool-btn" style="min-width:auto;padding:5px 9px;" onclick="openModal('npcs')">👥 Warga (15)</button>
         <button class="tool-btn" style="min-width:auto;padding:5px 9px;" onclick="openModal('quests')">📜 Misi</button>
         <button class="tool-btn" style="min-width:auto;padding:5px 9px;" onclick="openModal('calendar')">🗓️ Kalender</button>
         <button class="tool-btn" style="min-width:auto;padding:5px 9px;" onclick="openModal('fullmap')">🗺️ Peta HD</button>
@@ -173,8 +174,8 @@
     </div>
 
     <div class="panel" id="minimapBox">
-      <canvas id="minimapCanvas" width="280" height="280" title="Klik untuk Peta Besar HD" onclick="openModal('fullmap')"></canvas>
-      <div class="minimap-caption" id="zoneLabel">📍 Area: Halaman Rumah</div>
+      <canvas id="minimapCanvas" width="300" height="300" title="Klik untuk Peta Besar HD" onclick="openModal('fullmap')"></canvas>
+      <div class="minimap-caption" id="zoneLabel">📍 Halaman Rumah</div>
     </div>
   </div>
 
@@ -193,7 +194,7 @@
     <div class="toolbar" id="toolbar"></div>
   </div>
 
-  <!-- Modal Universal -->
+  <!-- Modal -->
   <div id="modalOverlay" onclick="if(event.target===this) closeModal()">
     <div id="modalBox">
       <div class="modal-header">
@@ -207,10 +208,10 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
     // =========================================================================
-    // 1. KONFIGURASI & MIGRASI SAVE DATA OTOMATIS (PRESERVASI PROGRES LAMA)
+    // 1. KONFIGURASI & MIGRASI SAVE DATA OTOMATIS
     // =========================================================================
-    const SAVE_KEY = 'lembah_harmoni_3d_save_v3';
-    const LEGACY_KEYS = ['lembah_harmoni_3d_save_v2', 'lembah_harmoni_3d_save_v1', 'lembah_harmoni_save'];
+    const SAVE_KEY = 'lembah_harmoni_3d_save_v4';
+    const LEGACY_KEYS = ['lembah_harmoni_3d_save_v3', 'lembah_harmoni_3d_save_v2', 'lembah_harmoni_3d_save_v1', 'lembah_harmoni_save'];
 
     const SEASONS = ['Musim Semi', 'Musim Panas', 'Musim Gugur', 'Musim Dingin'];
     const FESTIVALS = [
@@ -257,6 +258,25 @@
       { id: 'rod', name: 'Pancing', icon: '🎣' }
     ];
 
+    // Daftar 15 NPC Warga Desa beserta Rumah HD Masing-Masing
+    const NPC_ROSTER = [
+      { id: 'npc01', name: 'Bu Sari', role: 'Pemilik Toko Benih', hx: 16, hz: -6, roof: 0x2563eb, shirt: 0xec4899, pants: 0x1e293b, hair: 0x3f2314, quote: 'Benih segar siap ditanam di kebun 10x10-mu!' },
+      { id: 'npc02', name: 'Pak Budi', role: 'Pandai Besi Utama', hx: 30, hz: -6, roof: 0x475569, shirt: 0x334155, pants: 0x0f172a, hair: 0x1e293b, quote: 'Bawa bijih besi kalau mau upgrade alat sampai Lv.3!' },
+      { id: 'npc03', name: 'Raka', role: 'Nelayan Sungai', hx: 10, hz: 20, roof: 0x0284c7, shirt: 0x0ea5e9, pants: 0x1e3a8a, hair: 0x451a03, quote: 'Ikan sungai paling banyak muncul saat pagi dan sore.' },
+      { id: 'npc04', name: 'Ayu', role: 'Ahli Madu & Selai', hx: -8, hz: -14, roof: 0xeab308, shirt: 0xfacc15, pants: 0x713f12, hair: 0x291509, quote: 'Madu dan selai artisan punya nilai jual tinggi!' },
+      { id: 'npc05', name: 'Damar', role: 'Penjaga Hutan Barat', hx: -28, hz: 2, roof: 0x15803d, shirt: 0x16a34a, pants: 0x3f2e21, hair: 0x1c1917, quote: 'Pohon di hutan barat akan tumbuh kembali keesokan hari.' },
+      { id: 'npc06', name: 'Nadia', role: 'Perawat Pemandian', hx: 22, hz: -22, roof: 0x06b6d4, shirt: 0x67e8f9, pants: 0x1e293b, hair: 0x4a2511, quote: 'Air hangat onsen menenangkan otot setelah seharian bekerja.' },
+      { id: 'npc07', name: 'Bagas', role: 'Peternak Kandang', hx: -18, hz: -14, roof: 0xb91c1c, shirt: 0xdc2626, pants: 0x27272a, hair: 0x3b2314, quote: 'Jangan lupa beri makan ayam dan sapi agar bertelur & berproduksi.' },
+      { id: 'npc08', name: 'Laras', role: 'Koki Sup Desa', hx: 8, hz: -14, roof: 0xea580c, shirt: 0xf97316, pants: 0x292524, hair: 0x27140a, quote: 'Sup hangat buatan rumah sangat ampuh memulihkan stamina.' },
+      { id: 'npc09', name: 'Tio', role: 'Penambang Batu', hx: -28, hz: -22, roof: 0x64748b, shirt: 0x94a3b8, pants: 0x1e293b, hair: 0x18181b, quote: 'Batu berkilau menyimpan bijih besi berharga.' },
+      { id: 'npc10', name: 'Citra', role: 'Kolektor Bunga & Herba', hx: -18, hz: 20, roof: 0xdb2777, shirt: 0xf472b6, pants: 0x312e81, hair: 0x3c1e10, quote: 'Beri hutan dan herba sering tumbuh di sudut lembah.' },
+      { id: 'npc11', name: 'Hendra', role: 'Koordinator Papan Misi', hx: 16, hz: 8, roof: 0x92400e, shirt: 0xb45309, pants: 0x1c1917, hair: 0x2e1a0f, quote: 'Selesaikan misi warga untuk tambahan koin emas!' },
+      { id: 'npc12', name: 'Mila', role: 'Penggiling Gandum', hx: 0, hz: -16, roof: 0xd97706, shirt: 0xfbbf24, pants: 0x451a03, hair: 0x33190c, quote: 'Gandum emas yang digiling menjadi tepung terasa sangat halus.' },
+      { id: 'npc13', name: 'Rendi', role: 'Penjaga Festival', hx: 22, hz: 20, roof: 0x7c3aed, shirt: 0x8b5cf6, pants: 0x1e1b4b, hair: 0x1f120b, quote: 'Cek kalender festival agar tidak melewatkan bonus jual!' },
+      { id: 'npc14', name: 'Wulan', role: 'Pecinta Hewan Peliharaan', hx: -8, hz: 20, roof: 0x0d9488, shirt: 0x2dd4bf, pants: 0x134e4a, hair: 0x2c160b, quote: 'Piko selalu setia menemani langkahmu mengelilingi lembah.' },
+      { id: 'npc15', name: 'Pak Surya', role: 'Kepala Desa Harmoni', hx: 30, hz: 8, roof: 0x4f46e5, shirt: 0x6366f1, pants: 0x1e293b, hair: 0xd6d3d1, quote: 'Selamat datang di Lembah Harmoni, semoga panenmu melimpah!' }
+    ];
+
     function createDefaultState() {
       const farm = [];
       for (let r = 0; r < 10; r++) {
@@ -264,12 +284,15 @@
           farm.push({ r, c, tilled: false, watered: false, crop: null, stage: 0, days: 0 });
         }
       }
+      const npcFriendship = {};
+      NPC_ROSTER.forEach(n => { npcFriendship[n.name] = 20; });
+
       return {
-        version: 3,
+        version: 4,
         gold: 500,
         day: 1,
         season: 0,
-        timeMinutes: 360, // 06:00
+        timeMinutes: 360,
         weather: 'Cerah',
         stamina: 100,
         maxStamina: 100,
@@ -300,8 +323,8 @@
           { id: 'q2', title: 'Kumpulkan 5 Kayu & 5 Batu', target: 10, progress: 0, reward: 260, claimed: false },
           { id: 'q3', title: 'Pancing 2 Ikan Sungai', target: 2, progress: 0, reward: 240, claimed: false }
         ],
-        npcFriendship: { 'Pak Budi (Pandai Besi)': 20, 'Bu Sari (Toko Benih)': 25, 'Raka (Nelayan)': 15 },
-        playerPos: { x: 0, z: 8 }
+        npcFriendship,
+        playerPos: { x: 0, z: 7 }
       };
     }
 
@@ -338,12 +361,12 @@
           quests: Array.isArray(parsed.quests) && parsed.quests.length ? parsed.quests : base.quests,
           npcFriendship: { ...base.npcFriendship, ...(parsed.npcFriendship || {}) },
           playerPos: parsed.playerPos || base.playerPos,
-          version: 3
+          version: 4
         };
         if (!Array.isArray(merged.farm) || merged.farm.length !== 100) merged.farm = base.farm;
         if (migratedFromLegacy) {
           localStorage.setItem(SAVE_KEY, JSON.stringify(merged));
-          setTimeout(() => showToast('✅ Progres lama berhasil dimigrasi ke Versi HD!'), 600);
+          setTimeout(() => showToast('✅ Progres lama berhasil dimigrasi ke Versi HD 15 NPC!'), 600);
         }
         return merged;
       } catch (e) {
@@ -354,7 +377,7 @@
     let state = loadAndMigrateState();
 
     function saveGame(manual = false) {
-      state.playerPos = { x: Number(playerGroup.position.x.toFixed(2)), z: Number(playerGroup.position.z.toFixed(2)) };
+      state.playerPos = { x: Number(playerRig.root.position.x.toFixed(2)), z: Number(playerRig.root.position.z.toFixed(2)) };
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
       if (manual) showToast('💾 Progres permainan tersimpan aman!');
     }
@@ -369,95 +392,90 @@
     }
 
     // =========================================================================
-    // 2. TEKSTUR PROSEDURAL HD (CANVAS TEXTURES UNTUK BANGUNAN, JALAN, TANAH)
+    // 2. TEKSTUR PROSEDURAL HD TAJAM (1024x1024 UNTUK JALAN & BANGUNAN)
     // =========================================================================
     function createHDTexture(type) {
       const canvas = document.createElement('canvas');
-      canvas.width = 512; canvas.height = 512;
+      canvas.width = 1024; canvas.height = 1024;
       const ctx = canvas.getContext('2d');
 
       if (type === 'grass') {
-        ctx.fillStyle = '#3b6e35';
-        ctx.fillRect(0, 0, 512, 512);
-        for (let i = 0; i < 6500; i++) {
-          const x = Math.random() * 512, y = Math.random() * 512;
-          ctx.fillStyle = i % 3 === 0 ? '#4b8643' : (i % 3 === 1 ? '#2f5a2a' : '#5c994e');
-          ctx.fillRect(x, y, 2, 5);
+        ctx.fillStyle = '#3d7337';
+        ctx.fillRect(0, 0, 1024, 1024);
+        for (let i = 0; i < 12000; i++) {
+          const x = Math.random() * 1024, y = Math.random() * 1024;
+          ctx.fillStyle = i % 3 === 0 ? '#4e8a45' : (i % 3 === 1 ? '#315e2c' : '#619e52');
+          ctx.fillRect(x, y, 3, 7);
         }
       } else if (type === 'cobble_road') {
-        ctx.fillStyle = '#7c6e5d';
-        ctx.fillRect(0, 0, 512, 512);
-        // Tekstur batu jalanan HD dengan nat dan variasi warna
-        const rows = 8, cols = 8;
-        const cw = 512 / cols, ch = 512 / rows;
+        // Permukaan jalan batu rapi tanpa artefak atau goresan acak
+        ctx.fillStyle = '#8b8070';
+        ctx.fillRect(0, 0, 1024, 1024);
+        const rows = 12, cols = 8;
+        const cw = 1024 / cols, ch = 1024 / rows;
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
-            const offset = (r % 2) * (cw * 0.45);
-            const x = (c * cw + offset) % 512;
+            const offset = (r % 2) * (cw * 0.5);
+            const x = ((c * cw + offset) % 1024);
             const y = r * ch;
-            const shade = 148 + Math.floor(Math.random() * 38);
-            ctx.fillStyle = `rgb(${shade}, ${shade - 8}, ${shade - 18})`;
+            const tone = (r + c) % 2 === 0 ? '#b8aea0' : '#a89d8e';
+            ctx.fillStyle = tone;
             ctx.beginPath();
-            ctx.roundRect(x + 4, y + 4, cw - 8, ch - 8, 12);
+            ctx.roundRect(x + 6, y + 6, cw - 12, ch - 12, 16);
             ctx.fill();
-            ctx.strokeStyle = '#52473b';
-            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#685e51';
+            ctx.lineWidth = 4;
             ctx.stroke();
           }
         }
       } else if (type === 'plaster_wall') {
-        ctx.fillStyle = '#f3ead8';
-        ctx.fillRect(0, 0, 512, 512);
-        for (let i = 0; i < 3000; i++) {
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(180,160,130,0.12)' : 'rgba(255,255,255,0.16)';
-          ctx.fillRect(Math.random() * 512, Math.random() * 512, 4, 4);
-        }
-        // Balok kayu rangka bangunan Tudor/Pedesaan HD
+        ctx.fillStyle = '#f6efe0';
+        ctx.fillRect(0, 0, 1024, 1024);
         ctx.fillStyle = '#5c3a21';
-        ctx.fillRect(0, 0, 512, 26);
-        ctx.fillRect(0, 486, 512, 26);
-        ctx.fillRect(0, 244, 512, 22);
-        ctx.fillRect(0, 0, 26, 512);
-        ctx.fillRect(486, 0, 26, 512);
-        ctx.fillRect(245, 0, 22, 512);
+        ctx.fillRect(0, 0, 1024, 48);
+        ctx.fillRect(0, 976, 1024, 48);
+        ctx.fillRect(0, 488, 1024, 40);
+        ctx.fillRect(0, 0, 48, 1024);
+        ctx.fillRect(976, 0, 48, 1024);
+        ctx.fillRect(492, 0, 40, 1024);
       } else if (type === 'roof_tiles') {
-        ctx.fillStyle = '#8b2e24';
-        ctx.fillRect(0, 0, 512, 512);
-        const rows = 12, cols = 10;
-        const rw = 512 / cols, rh = 512 / rows;
+        ctx.fillStyle = '#8e2d22';
+        ctx.fillRect(0, 0, 1024, 1024);
+        const rows = 16, cols = 12;
+        const rw = 1024 / cols, rh = 1024 / rows;
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             const x = c * rw + ((r % 2) * rw * 0.5);
             const y = r * rh;
-            ctx.fillStyle = (r + c) % 2 === 0 ? '#a1392d' : '#7b261d';
+            ctx.fillStyle = (r + c) % 2 === 0 ? '#a8382b' : '#7d251b';
             ctx.beginPath();
-            ctx.arc(x, y + rh * 0.5, rw * 0.55, 0, Math.PI);
+            ctx.arc(x, y + rh * 0.5, rw * 0.54, 0, Math.PI);
             ctx.fill();
-            ctx.strokeStyle = '#4a140e';
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#47130d';
+            ctx.lineWidth = 3;
             ctx.stroke();
           }
         }
       } else if (type === 'wood_plank') {
-        ctx.fillStyle = '#784b2a';
-        ctx.fillRect(0, 0, 512, 512);
-        for (let y = 0; y < 512; y += 64) {
-          ctx.fillStyle = (y / 64) % 2 === 0 ? '#85532f' : '#6c4223';
-          ctx.fillRect(0, y, 512, 62);
-          ctx.fillStyle = '#3e2311';
-          ctx.fillRect(0, y + 62, 512, 2);
+        ctx.fillStyle = '#7c4d2b';
+        ctx.fillRect(0, 0, 1024, 1024);
+        for (let y = 0; y < 1024; y += 128) {
+          ctx.fillStyle = (y / 128) % 2 === 0 ? '#8a5732' : '#704424';
+          ctx.fillRect(0, y, 1024, 124);
+          ctx.fillStyle = '#3d2210';
+          ctx.fillRect(0, y + 124, 1024, 4);
         }
       }
 
       const tex = new THREE.CanvasTexture(canvas);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.anisotropy = 8;
+      tex.anisotropy = 16;
       return tex;
     }
 
     // =========================================================================
-    // 3. SETUP THREE.JS SCENE, RENDERER HD & PENCAHAYAAN DINAMIS
+    // 3. SETUP THREE.JS SCENE, SHADOW ANTI-ACNE & PENCAHAYAAN DINAMIS
     // =========================================================================
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -466,93 +484,95 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.06;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x8ecae6);
-    scene.fog = new THREE.FogExp2(0x9bd1e5, 0.0068);
+    scene.fog = new THREE.FogExp2(0x9bd1e5, 0.0055);
 
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 260);
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 300);
     camera.position.set(0, 17, 22);
 
-    const hemiLight = new THREE.HemisphereLight(0xdff4ff, 0x3b5e36, 0.72);
+    const hemiLight = new THREE.HemisphereLight(0xdff4ff, 0x3b5e36, 0.78);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff5db, 1.35);
-    sunLight.position.set(28, 42, 22);
+    const sunLight = new THREE.DirectionalLight(0xfff5db, 1.3);
+    sunLight.position.set(32, 48, 28);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
-    sunLight.shadow.camera.near = 5;
-    sunLight.shadow.camera.far = 130;
-    const d = 48;
+    sunLight.shadow.camera.near = 6;
+    sunLight.shadow.camera.far = 150;
+    const d = 56;
     sunLight.shadow.camera.left = -d;
     sunLight.shadow.camera.right = d;
     sunLight.shadow.camera.top = d;
     sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.bias = -0.0005;
+    // Bias & normalBias mencegah garis/bayangan kresek (shadow acne) di jalan dan tanah
+    sunLight.shadow.bias = -0.0012;
+    sunLight.shadow.normalBias = 0.035;
     scene.add(sunLight);
 
-    const texGrass = createHDTexture('grass'); texGrass.repeat.set(28, 28);
+    const texGrass = createHDTexture('grass'); texGrass.repeat.set(36, 36);
     const texRoad = createHDTexture('cobble_road');
     const texWall = createHDTexture('plaster_wall');
     const texRoof = createHDTexture('roof_tiles');
     const texWood = createHDTexture('wood_plank');
 
-    // Tanah Utama
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(140, 140),
-      new THREE.MeshStandardMaterial({ map: texGrass, roughness: 0.88 })
+      new THREE.PlaneGeometry(180, 180),
+      new THREE.MeshStandardMaterial({ map: texGrass, roughness: 0.9 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
     // =========================================================================
-    // 4. JALANAN HD BERBATU & TEPIAN TROTOAR JELAS
+    // 4. JALANAN HD BERSIH TANPA KRESEK / Z-FIGHTING
     // =========================================================================
     const ROAD_SEGMENTS = [
-      { x: 0, z: 12, w: 4.4, d: 28, label: 'Jalan Utama Rumah' },
-      { x: -12, z: 2, w: 28, d: 4.2, label: 'Jalan Kebun & Kandang' },
-      { x: 14, z: 2, w: 32, d: 4.4, label: 'Jalan Desa & Toko' },
-      { x: 24, z: -14, w: 4.2, d: 34, label: 'Jalan Pandai Besi & Pemandian' },
-      { x: -24, z: -14, w: 4.2, d: 32, label: 'Jalur Hutan & Tambang' },
-      { x: 0, z: 26, w: 46, d: 4.2, label: 'Tepi Sungai Selatan' }
+      { x: 0, z: 10, w: 4.8, d: 34 },
+      { x: -14, z: 2, w: 36, d: 4.6 },
+      { x: 16, z: 2, w: 38, d: 4.6 },
+      { x: 26, z: -12, w: 4.6, d: 36 },
+      { x: -24, z: -12, w: 4.6, d: 36 },
+      { x: 0, z: 24, w: 66, d: 4.6 },
+      { x: 0, z: -14, w: 66, d: 4.2 }
     ];
 
     const streetLamps = [];
     ROAD_SEGMENTS.forEach(seg => {
       const roadTexClone = texRoad.clone();
       roadTexClone.needsUpdate = true;
-      roadTexClone.repeat.set(Math.max(1, Math.round(seg.w / 2.5)), Math.max(1, Math.round(seg.d / 2.5)));
+      roadTexClone.repeat.set(Math.max(1, Math.round(seg.w / 3.2)), Math.max(1, Math.round(seg.d / 3.2)));
 
-      // Dasar kerikil tepi jalan (lebih lebar sedikit agar jalan sangat tegas)
+      // Tepian jalan mulus (tidak menerima bayangan kasar agar bersih)
       const borderMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(seg.w + 0.7, 0.06, seg.d + 0.7),
-        new THREE.MeshStandardMaterial({ color: 0x5c5346, roughness: 0.95 })
+        new THREE.BoxGeometry(seg.w + 0.65, 0.04, seg.d + 0.65),
+        new THREE.MeshStandardMaterial({ color: 0x595043, roughness: 0.92 })
       );
-      borderMesh.position.set(seg.x, 0.03, seg.z);
-      borderMesh.receiveShadow = true;
+      borderMesh.position.set(seg.x, 0.02, seg.z);
+      borderMesh.receiveShadow = false;
       scene.add(borderMesh);
 
-      // Permukaan batu jalan HD
+      // Permukaan jalan utama jernih
       const roadMesh = new THREE.Mesh(
-        new THREE.BoxGeometry(seg.w, 0.09, seg.d),
-        new THREE.MeshStandardMaterial({ map: roadTexClone, roughness: 0.78 })
+        new THREE.BoxGeometry(seg.w, 0.06, seg.d),
+        new THREE.MeshStandardMaterial({ map: roadTexClone, roughness: 0.82 })
       );
-      roadMesh.position.set(seg.x, 0.05, seg.z);
-      roadMesh.receiveShadow = true;
+      roadMesh.position.set(seg.x, 0.045, seg.z);
+      roadMesh.receiveShadow = false;
       scene.add(roadMesh);
     });
 
     function addStreetLamp(x, z) {
       const g = new THREE.Group();
       const post = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.16, 3.6, 10),
-        new THREE.MeshStandardMaterial({ color: 0x262b28, metalness: 0.6, roughness: 0.4 })
+        new THREE.CylinderGeometry(0.1, 0.15, 3.6, 10),
+        new THREE.MeshStandardMaterial({ color: 0x262b28, metalness: 0.5, roughness: 0.45 })
       );
       post.position.y = 1.8; post.castShadow = true;
-      const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.3 });
-      const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.48, 0.42), bulbMat);
+      const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.25 });
+      const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.46, 0.4), bulbMat);
       lantern.position.y = 3.7;
       const ptLight = new THREE.PointLight(0xffb703, 0, 14);
       ptLight.position.y = 3.6;
@@ -561,25 +581,25 @@
       scene.add(g);
       streetLamps.push({ bulbMat, ptLight });
     }
-    [[-2.6, 6], [2.6, 18], [14, 4.6], [26.5, -6], [-21.5, -8], [10, 23.5]].forEach(([x, z]) => addStreetLamp(x, z));
+    [[-3.0, 6], [3.0, 18], [14, 5.2], [28.5, -6], [-21.5, -8], [10, 21.5]].forEach(([x, z]) => addStreetLamp(x, z));
 
     // =========================================================================
-    // 5. BANGUNAN HD (DENGAN COLLIDER SOLID ANTI-TEMBUS & JENDELA BERCAHAYA)
+    // 5. BANGUNAN RUMAH HD (TERMASUK RUMAH 15 NPC & BANGUNAN UTAMA)
     // =========================================================================
-    const colliders = []; // { minX, maxX, minZ, maxZ, name }
-    const interactables = []; // { x, z, radius, type, label, data }
+    const colliders = [];
+    const interactables = [];
     const buildingWindows = [];
 
     function createHDBuilding(opts) {
-      const { x, z, w, h, d, roofColor, name, doorSide = 'south', interactType, interactLabel } = opts;
+      const { x, z, w = 5.4, h = 3.0, d = 4.6, roofColor, name, interactType, interactLabel, npcName } = opts;
       const group = new THREE.Group();
 
       // Pondasi Batu HD
       const foundation = new THREE.Mesh(
-        new THREE.BoxGeometry(w + 0.5, 0.55, d + 0.5),
-        new THREE.MeshStandardMaterial({ color: 0x646863, roughness: 0.9 })
+        new THREE.BoxGeometry(w + 0.5, 0.5, d + 0.5),
+        new THREE.MeshStandardMaterial({ color: 0x676b66, roughness: 0.9 })
       );
-      foundation.position.y = 0.275;
+      foundation.position.y = 0.25;
       foundation.castShadow = true; foundation.receiveShadow = true;
       group.add(foundation);
 
@@ -588,82 +608,78 @@
         new THREE.BoxGeometry(w, h, d),
         new THREE.MeshStandardMaterial({ map: texWall, roughness: 0.78 })
       );
-      wall.position.y = 0.55 + h / 2;
+      wall.position.y = 0.5 + h / 2;
       wall.castShadow = true; wall.receiveShadow = true;
       group.add(wall);
 
-      // Atap Prisma / Limas HD
-      const roofGeo = new THREE.ConeGeometry(Math.max(w, d) * 0.78, h * 0.75, 4);
-      const roofMat = new THREE.MeshStandardMaterial({ map: texRoof, color: roofColor || 0xffffff, roughness: 0.65 });
-      const roof = new THREE.Mesh(roofGeo, roofMat);
+      // Atap Genteng HD
+      const roof = new THREE.Mesh(
+        new THREE.ConeGeometry(Math.max(w, d) * 0.78, h * 0.72, 4),
+        new THREE.MeshStandardMaterial({ map: texRoof, color: roofColor || 0xffffff, roughness: 0.65 })
+      );
       roof.rotation.y = Math.PI / 4;
       roof.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d));
-      roof.position.y = 0.55 + h + (h * 0.36);
+      roof.position.y = 0.5 + h + (h * 0.35);
       roof.castShadow = true;
       group.add(roof);
 
       // Cerobong Asap
       const chimney = new THREE.Mesh(
-        new THREE.BoxGeometry(0.7, 1.8, 0.7),
+        new THREE.BoxGeometry(0.62, 1.55, 0.62),
         new THREE.MeshStandardMaterial({ color: 0x7c3f36, roughness: 0.85 })
       );
-      chimney.position.set(w * 0.26, 0.55 + h + h * 0.45, -d * 0.18);
+      chimney.position.set(w * 0.25, 0.5 + h + h * 0.4, -d * 0.16);
       chimney.castShadow = true;
       group.add(chimney);
 
-      // Pintu Kayu HD + Teras
-      const doorW = 1.25, doorH = 2.15;
+      // Pintu Kayu & Teras Depan
+      const doorW = 1.15, doorH = 2.0;
       const door = new THREE.Mesh(
         new THREE.BoxGeometry(doorW, doorH, 0.18),
         new THREE.MeshStandardMaterial({ map: texWood, roughness: 0.6 })
       );
       const porch = new THREE.Mesh(
-        new THREE.BoxGeometry(doorW + 1.1, 0.28, 1.2),
+        new THREE.BoxGeometry(doorW + 1.0, 0.24, 1.05),
         new THREE.MeshStandardMaterial({ map: texWood, roughness: 0.8 })
       );
-      const dz = doorSide === 'south' ? d / 2 : -d / 2;
-      door.position.set(0, 0.55 + doorH / 2, dz + (doorSide === 'south' ? 0.06 : -0.06));
-      porch.position.set(0, 0.14, dz + (doorSide === 'south' ? 0.65 : -0.65));
+      door.position.set(0, 0.5 + doorH / 2, d / 2 + 0.06);
+      porch.position.set(0, 0.12, d / 2 + 0.55);
       group.add(door, porch);
 
-      // Jendela Kaca Hangat + Kusen
+      // Jendela Kaca + Kusen
       const winMat = new THREE.MeshStandardMaterial({
         color: 0xdbeafe, emissive: 0xfbbf24, emissiveIntensity: 0.15, roughness: 0.2
       });
       buildingWindows.push(winMat);
       [-w * 0.28, w * 0.28].forEach(wx => {
-        if (Math.abs(wx) > 1.1) {
-          const frame = new THREE.Mesh(
-            new THREE.BoxGeometry(1.05, 1.05, 0.16),
-            new THREE.MeshStandardMaterial({ color: 0x4a2e19 })
-          );
-          const glass = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.82, 0.2), winMat);
-          frame.position.set(wx, 0.55 + h * 0.55, dz + (doorSide === 'south' ? 0.05 : -0.05));
+        if (Math.abs(wx) > 1.05) {
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.16), new THREE.MeshStandardMaterial({ color: 0x4a2e19 }));
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.74, 0.2), winMat);
+          frame.position.set(wx, 0.5 + h * 0.54, d / 2 + 0.05);
           glass.position.copy(frame.position);
           group.add(frame, glass);
         }
       });
 
-      // Papan Nama Bangunan 3D
+      // Papan Nama Rumah HD
       const signCanvas = document.createElement('canvas');
       signCanvas.width = 512; signCanvas.height = 128;
       const sctx = signCanvas.getContext('2d');
-      sctx.fillStyle = '#2b1b10'; sctx.fillRect(0, 0, 512, 128);
+      sctx.fillStyle = '#24170e'; sctx.fillRect(0, 0, 512, 128);
       sctx.strokeStyle = '#eab308'; sctx.lineWidth = 8; sctx.strokeRect(6, 6, 500, 116);
-      sctx.fillStyle = '#fef9c3'; sctx.font = 'bold 40px sans-serif'; sctx.textAlign = 'center';
-      sctx.fillText(name, 256, 78);
+      sctx.fillStyle = '#fef9c3'; sctx.font = 'bold 34px sans-serif'; sctx.textAlign = 'center';
+      sctx.fillText(name, 256, 76);
       const signTex = new THREE.CanvasTexture(signCanvas);
       const signBoard = new THREE.Mesh(
-        new THREE.BoxGeometry(2.8, 0.7, 0.14),
+        new THREE.BoxGeometry(Math.min(w * 0.75, 2.7), 0.62, 0.14),
         new THREE.MeshStandardMaterial({ map: signTex })
       );
-      signBoard.position.set(0, 0.55 + h - 0.1, dz + (doorSide === 'south' ? 0.25 : -0.25));
+      signBoard.position.set(0, 0.5 + h - 0.12, d / 2 + 0.22);
       group.add(signBoard);
 
       group.position.set(x, 0, z);
       scene.add(group);
 
-      // Collider solid presisi (mencegah karakter menembus bangunan)
       colliders.push({
         minX: x - w / 2 - 0.35,
         maxX: x + w / 2 + 0.35,
@@ -675,42 +691,52 @@
       if (interactType) {
         interactables.push({
           x,
-          z: z + (doorSide === 'south' ? d / 2 + 1.5 : -d / 2 - 1.5),
-          radius: 2.3,
+          z: z + d / 2 + 1.35,
+          radius: 2.1,
           type: interactType,
-          label: interactLabel || name
+          label: interactLabel || name,
+          npcName
         });
       }
     }
 
-    // Penempatan Bangunan Utama di Peta
+    // Rumah Pemain Utama
     createHDBuilding({
-      x: 0, z: -3, w: 6.4, h: 3.4, d: 5.2, roofColor: 0xd97706,
+      x: 0, z: -2, w: 6.4, h: 3.4, d: 5.2, roofColor: 0xd97706,
       name: 'Rumah Pemain', interactType: 'house', interactLabel: 'Masuk Rumah (Tidur & Masak)'
     });
+
+    // Fasilitas Khusus
     createHDBuilding({
-      x: -16, z: -5, w: 6.2, h: 3.1, d: 4.8, roofColor: 0xb91c1c,
+      x: -16, z: -4, w: 6.2, h: 3.1, d: 4.8, roofColor: 0xb91c1c,
       name: 'Kandang Ternak', interactType: 'barn', interactLabel: 'Kelola Ayam & Sapi'
     });
     createHDBuilding({
-      x: 15, z: -5, w: 6.4, h: 3.3, d: 5.0, roofColor: 0x2563eb,
-      name: 'Toko Benih Sari', interactType: 'shop', interactLabel: 'Buka Toko Benih & Ternak'
+      x: 28, z: -18, w: 5.8, h: 3.3, d: 4.8, roofColor: 0x334155,
+      name: 'Bengkel Alat', interactType: 'blacksmith', interactLabel: 'Upgrade Alat (Lv.1-3)'
     });
-    createHDBuilding({
-      x: 29, z: -12, w: 5.8, h: 3.4, d: 4.8, roofColor: 0x475569,
-      name: 'Pandai Besi Budi', interactType: 'blacksmith', interactLabel: 'Upgrade Alat (Lv.1-3)'
+
+    // Bangun Rumah HD untuk Setiap 15 NPC
+    NPC_ROSTER.forEach(npc => {
+      createHDBuilding({
+        x: npc.hx, z: npc.hz, w: 4.8, h: 2.8, d: 4.2, roofColor: npc.roof,
+        name: `Rumah ${npc.name}`,
+        interactType: 'npc_house',
+        interactLabel: `Ketuk Rumah ${npc.name} (${npc.role})`,
+        npcName: npc.name
+      });
     });
 
     // =========================================================================
     // 6. KEBUN 10x10 DENGAN KOTAK TARGET HD
     // =========================================================================
-    const FARM_ORIGIN = { x: -22.5, z: 7.5 };
+    const FARM_ORIGIN = { x: -21.5, z: 7.5 };
     const TILE_SIZE = 1.35;
     const farmMeshes = [];
 
     const farmFence = new THREE.Mesh(
       new THREE.BoxGeometry(10 * TILE_SIZE + 0.8, 0.14, 10 * TILE_SIZE + 0.8),
-      new THREE.MeshStandardMaterial({ color: 0x4b3621, roughness: 0.95 })
+      new THREE.MeshStandardMaterial({ color: 0x4b3621, roughness: 0.92 })
     );
     farmFence.position.set(FARM_ORIGIN.x + 4.5 * TILE_SIZE, 0.04, FARM_ORIGIN.z + 4.5 * TILE_SIZE);
     farmFence.receiveShadow = true;
@@ -723,15 +749,15 @@
 
       const soilMesh = new THREE.Mesh(
         new THREE.BoxGeometry(TILE_SIZE - 0.12, 0.14, TILE_SIZE - 0.12),
-        new THREE.MeshStandardMaterial({ color: 0x5c4028, roughness: 0.95 })
+        new THREE.MeshStandardMaterial({ color: 0x5c4028, roughness: 0.92 })
       );
       soilMesh.position.set(wx, 0.09, wz);
       soilMesh.receiveShadow = true;
       scene.add(soilMesh);
 
       const cropMesh = new THREE.Mesh(
-        new THREE.ConeGeometry(0.32, 0.7, 7),
-        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.6 })
+        new THREE.ConeGeometry(0.32, 0.7, 8),
+        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.55 })
       );
       cropMesh.position.set(wx, 0.45, wz);
       cropMesh.visible = false;
@@ -741,7 +767,6 @@
       farmMeshes.push({ soilMesh, cropMesh, wx, wz });
     }
 
-    // Kotak Target Kursor Kebun
     const targetBox = new THREE.Mesh(
       new THREE.BoxGeometry(TILE_SIZE, 0.24, TILE_SIZE),
       new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true })
@@ -753,21 +778,16 @@
       for (let i = 0; i < 100; i++) {
         const cell = state.farm[i];
         const { soilMesh, cropMesh } = farmMeshes[i];
-        if (!cell.tilled) {
-          soilMesh.material.color.setHex(0x556b3e);
-        } else if (cell.watered) {
-          soilMesh.material.color.setHex(0x3b2313);
-        } else {
-          soilMesh.material.color.setHex(0x7c5333);
-        }
+        if (!cell.tilled) soilMesh.material.color.setHex(0x556b3e);
+        else if (cell.watered) soilMesh.material.color.setHex(0x3b2313);
+        else soilMesh.material.color.setHex(0x7c5333);
 
         if (cell.crop) {
           cropMesh.visible = true;
           const meta = ITEMS_META[cell.crop];
           const ratio = Math.min(1, (cell.days + 1) / meta.growDays);
           cropMesh.scale.set(0.45 + ratio * 0.75, 0.35 + ratio * 1.15, 0.45 + ratio * 0.75);
-          const ready = cell.days >= meta.growDays;
-          cropMesh.material.color.setHex(ready ? meta.color : 0x4ade80);
+          cropMesh.material.color.setHex(cell.days >= meta.growDays ? meta.color : 0x4ade80);
         } else {
           cropMesh.visible = false;
         }
@@ -776,8 +796,7 @@
     syncFarmVisuals();
 
     // =========================================================================
-    // 7. AREA ARTISAN (SARANG LEBAH, PEMBUAT SELAI, PENGGILING TEPUNG), KOTAK JUAL,
-    //    PAPAN MISI, PEMANDIAN AIR PANAS, SUNGAI, TAMBANG & HUTAN
+    // 7. STASIUN ARTISAN, KOTAK JUAL, PAPAN MISI, ONSEN, SUNGAI, HUTAN & TAMBANG
     // =========================================================================
     function addStationProp(x, z, color, label, type, w = 1.4, h = 1.4, d = 1.4) {
       const mesh = new THREE.Mesh(
@@ -791,54 +810,50 @@
       interactables.push({ x, z: z + d / 2 + 1.1, radius: 2.1, type, label });
     }
 
-    // Kotak Jual, Papan Misi, Mesin Artisan
-    addStationProp(5.5, 1.5, 0xd97706, 'Kotak Jual Hasil Bumi', 'shipping', 1.6, 1.1, 1.2);
-    addStationProp(9.5, 4.8, 0x92400e, 'Papan Misi Warga', 'quests', 1.5, 2.1, 0.4);
-    addStationProp(-6.5, 4.5, 0xfacc15, 'Sarang Lebah & Mesin Artisan', 'artisan', 2.4, 1.4, 1.2);
+    addStationProp(5.5, 2.5, 0xd97706, 'Kotak Jual Hasil Bumi', 'shipping', 1.6, 1.1, 1.2);
+    addStationProp(9.5, 5.2, 0x92400e, 'Papan Misi Warga', 'quests', 1.5, 2.1, 0.4);
+    addStationProp(-6.5, 4.8, 0xfacc15, 'Sarang Lebah & Mesin Artisan', 'artisan', 2.4, 1.4, 1.2);
 
-    // Pemandian Air Panas (Timur Laut)
     const onsenPool = new THREE.Mesh(
-      new THREE.CylinderGeometry(4.4, 4.4, 0.35, 24),
+      new THREE.CylinderGeometry(4.2, 4.2, 0.3, 28),
       new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.25, roughness: 0.15 })
     );
-    onsenPool.position.set(29, 0.18, -26);
+    onsenPool.position.set(28, 0.16, -28);
     const onsenRim = new THREE.Mesh(
-      new THREE.TorusGeometry(4.5, 0.42, 12, 28),
+      new THREE.TorusGeometry(4.3, 0.4, 12, 32),
       new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
     );
     onsenRim.rotation.x = Math.PI / 2;
-    onsenRim.position.set(29, 0.35, -26);
+    onsenRim.position.set(28, 0.32, -28);
     scene.add(onsenPool, onsenRim);
-    interactables.push({ x: 29, z: -21, radius: 3.0, type: 'onsen', label: 'Berendam di Pemandian Air Panas (+Stamina)' });
+    interactables.push({ x: 28, z: -23, radius: 2.8, type: 'onsen', label: 'Berendam di Pemandian Air Panas (+Stamina)' });
 
-    // Sungai Selatan (Tempat Memancing)
     const river = new THREE.Mesh(
-      new THREE.BoxGeometry(120, 0.18, 12),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.12, metalness: 0.2 })
+      new THREE.BoxGeometry(160, 0.16, 12),
+      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.14, metalness: 0.15 })
     );
-    river.position.set(0, 0.06, 35);
+    river.position.set(0, 0.05, 33);
+    river.receiveShadow = false;
     scene.add(river);
-    colliders.push({ minX: -65, maxX: 65, minZ: 29.2, maxZ: 45, name: 'Sungai Selatan' });
-    interactables.push({ x: 0, z: 27.5, radius: 4.5, type: 'fishing_spot', label: 'Dermaga Memancing (Gunakan Pancing)' });
+    colliders.push({ minX: -80, maxX: 80, minZ: 27.2, maxZ: 45, name: 'Sungai Selatan' });
+    interactables.push({ x: 0, z: 25.8, radius: 4.2, type: 'fishing_spot', label: 'Dermaga Memancing (Gunakan Pancing)' });
 
-    // Dermaga Kayu
     const pier = new THREE.Mesh(
-      new THREE.BoxGeometry(3.2, 0.25, 4.5),
+      new THREE.BoxGeometry(3.2, 0.22, 4.2),
       new THREE.MeshStandardMaterial({ map: texWood })
     );
-    pier.position.set(0, 0.2, 29.5);
+    pier.position.set(0, 0.18, 27.6);
     scene.add(pier);
 
-    // Pohon Hutan (Bisa ditebang dengan Kapak) & Batu Tambang (Bisa ditambang dengan Beliung)
     const resourceNodes = [];
     function spawnTree(x, z) {
       const g = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 2.4, 8), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
-      trunk.position.y = 1.2; trunk.castShadow = true;
-      const leaves1 = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0x2d6a4f }));
-      leaves1.position.y = 3.0; leaves1.castShadow = true;
-      const leaves2 = new THREE.Mesh(new THREE.ConeGeometry(1.15, 2.1, 8), new THREE.MeshStandardMaterial({ color: 0x40916c }));
-      leaves2.position.y = 4.2; leaves2.castShadow = true;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.38, 2.3, 10), new THREE.MeshStandardMaterial({ color: 0x5c3a21 }));
+      trunk.position.y = 1.15; trunk.castShadow = true;
+      const leaves1 = new THREE.Mesh(new THREE.ConeGeometry(1.45, 2.5, 10), new THREE.MeshStandardMaterial({ color: 0x2d6a4f }));
+      leaves1.position.y = 2.9; leaves1.castShadow = true;
+      const leaves2 = new THREE.Mesh(new THREE.ConeGeometry(1.1, 2.0, 10), new THREE.MeshStandardMaterial({ color: 0x40916c }));
+      leaves2.position.y = 4.05; leaves2.castShadow = true;
       g.add(trunk, leaves1, leaves2);
       g.position.set(x, 0, z);
       scene.add(g);
@@ -847,24 +862,23 @@
 
     function spawnRock(x, z, hasOre = false) {
       const mesh = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.95, 1),
+        new THREE.DodecahedronGeometry(0.9, 1),
         new THREE.MeshStandardMaterial({ color: hasOre ? 0x94a3b8 : 0x64748b, roughness: 0.85 })
       );
-      mesh.position.set(x, 0.65, z);
+      mesh.position.set(x, 0.62, z);
       mesh.castShadow = true;
       scene.add(mesh);
       resourceNodes.push({ type: 'rock', hasOre, x, z, hp: 3, mesh, active: true });
     }
 
-    [[-28, -8], [-31, -14], [-27, -21], [-33, -25], [-19, -22], [-30, 4]].forEach(([x, z]) => spawnTree(x, z));
-    [[-28, -28], [-23, -30], [-18, -29], [-32, -31], [-25, -26]].forEach(([x, z], idx) => spawnRock(x, z, idx % 2 === 0));
+    [[-34, -6], [-35, -12], [-34, -18], [-35, 4], [-22, -26], [-34, 10]].forEach(([x, z]) => spawnTree(x, z));
+    [[-34, -26], [-28, -28], [-22, -30], [-36, -30], [-25, -24]].forEach(([x, z], idx) => spawnRock(x, z, idx % 2 === 0));
 
-    // Item Foraging Liar
     const forageNodes = [];
-    [[-14, 22], [18, 22], [-31, 16], [22, -26], [-11, -18]].forEach(([x, z], idx) => {
+    [[-14, 21], [18, 21], [-31, 15], [22, -26], [-11, -18]].forEach(([x, z], idx) => {
       const itemKey = idx % 2 === 0 ? 'berry_wild' : 'herb';
       const mesh = new THREE.Mesh(
-        new THREE.SphereGeometry(0.36, 10, 10),
+        new THREE.SphereGeometry(0.35, 12, 12),
         new THREE.MeshStandardMaterial({ color: itemKey === 'berry_wild' ? 0xf43f5e : 0x22c55e })
       );
       mesh.position.set(x, 0.35, z);
@@ -874,77 +888,153 @@
     });
 
     // =========================================================================
-    // 8. KARAKTER PEMAIN HD, HEWAN PELIHARAAN (PIKO) & WARGA DESA
+    // 8. KARAKTER ORANG HD & JERNIH (PEMAIN + 15 NPC + ANJING PIKO)
     // =========================================================================
-    function createCharacterMesh(shirtColor, hairColor, hatColor = null) {
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.36, 0.72, 6, 12),
-        new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.6 })
+    function createDetailedHumanRig(opts) {
+      const { shirtColor, pantsColor, hairColor, hatColor = null, skinColor = 0xfad3b8 } = opts;
+      const root = new THREE.Group();
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.55 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.65 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.75 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x291a10, roughness: 0.8 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.6 });
+
+      // Kaki Kiri & Kanan (dengan pivot di pinggul untuk animasi jalan HD)
+      const legL = new THREE.Group(); legL.position.set(-0.14, 0.72, 0);
+      const thighL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.66, 12), pantsMat);
+      thighL.position.y = -0.33; thighL.castShadow = true;
+      const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.13, 0.3), shoeMat);
+      shoeL.position.set(0, -0.66, 0.04); shoeL.castShadow = true;
+      legL.add(thighL, shoeL);
+
+      const legR = new THREE.Group(); legR.position.set(0.14, 0.72, 0);
+      const thighR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.66, 12), pantsMat);
+      thighR.position.y = -0.33; thighR.castShadow = true;
+      const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.13, 0.3), shoeMat);
+      shoeR.position.set(0, -0.66, 0.04); shoeR.castShadow = true;
+      legR.add(thighR, shoeR);
+
+      // Badan / Torso + Kerah
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.68, 16), shirtMat);
+      torso.position.y = 1.06; torso.castShadow = true;
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 10, 20), skinMat);
+      collar.rotation.x = Math.PI / 2; collar.position.y = 1.4;
+
+      // Lengan Kiri & Kanan + Tangan
+      const armL = new THREE.Group(); armL.position.set(-0.33, 1.34, 0);
+      const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.52, 12), shirtMat);
+      sleeveL.position.y = -0.24; sleeveL.castShadow = true;
+      const handL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), skinMat);
+      handL.position.y = -0.52;
+      armL.add(sleeveL, handL);
+
+      const armR = new THREE.Group(); armR.position.set(0.33, 1.34, 0);
+      const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.52, 12), shirtMat);
+      sleeveR.position.y = -0.24; sleeveR.castShadow = true;
+      const handR = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), skinMat);
+      handR.position.y = -0.52;
+      armR.add(sleeveR, handR);
+
+      // Kepala HD + Rambut + Alis + Mata Tajam (menghadap +Z)
+      const headGroup = new THREE.Group(); headGroup.position.set(0, 1.66, 0);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.31, 20, 20), skinMat);
+      head.castShadow = true;
+
+      const hairCap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.325, 20, 20, 0, Math.PI * 2, 0, Math.PI * 0.56),
+        hairMat
       );
-      body.position.y = 0.85; body.castShadow = true;
+      hairCap.position.y = 0.02;
 
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.33, 14, 14),
-        new THREE.MeshStandardMaterial({ color: 0xfad2b8, roughness: 0.5 })
-      );
-      head.position.y = 1.68; head.castShadow = true;
+      const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.24), hairMat);
+      hairBack.position.set(0, -0.02, -0.18);
 
-      const hair = new THREE.Mesh(
-        new THREE.SphereGeometry(0.35, 14, 14, 0, Math.PI * 2, 0, Math.PI * 0.58),
-        new THREE.MeshStandardMaterial({ color: hairColor })
-      );
-      hair.position.y = 1.72;
+      const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+      const browMat = new THREE.MeshBasicMaterial({ color: hairColor });
 
-      // Mata jelas menghadap depan (+Z)
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
-      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
-      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeMat);
-      eyeL.position.set(-0.11, 1.68, 0.3);
-      eyeR.position.set(0.11, 1.68, 0.3);
+      const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), eyeWhiteMat);
+      eyeL.position.set(-0.11, 0.02, 0.27);
+      const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), pupilMat);
+      pupilL.position.set(-0.11, 0.02, 0.305);
 
-      g.add(body, head, hair, eyeL, eyeR);
+      const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 10), eyeWhiteMat);
+      eyeR.position.set(0.11, 0.02, 0.27);
+      const pupilR = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), pupilMat);
+      pupilR.position.set(0.11, 0.02, 0.305);
+
+      const browL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.022, 0.03), browMat);
+      browL.position.set(-0.11, 0.095, 0.29);
+      const browR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.022, 0.03), browMat);
+      browR.position.set(0.11, 0.095, 0.29);
+
+      headGroup.add(head, hairCap, hairBack, eyeL, pupilL, eyeR, pupilR, browL, browR);
 
       if (hatColor) {
-        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.06, 16), new THREE.MeshStandardMaterial({ color: hatColor }));
-        brim.position.y = 1.94;
-        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.24, 16), new THREE.MeshStandardMaterial({ color: hatColor }));
-        crown.position.y = 2.06;
-        g.add(brim, crown);
+        const hatMat = new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.6 });
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.05, 20), hatMat);
+        brim.position.y = 0.25;
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.33, 0.22, 20), hatMat);
+        crown.position.y = 0.36;
+        headGroup.add(brim, crown);
       }
-      return g;
+
+      root.add(legL, legR, torso, collar, armL, armR, headGroup);
+      return { root, legL, legR, armL, armR, headGroup };
     }
 
-    const playerGroup = createCharacterMesh(0x2563eb, 0x2b1b10, 0xeab308);
-    playerGroup.position.set(state.playerPos.x, 0, state.playerPos.z);
-    scene.add(playerGroup);
+    function animateHumanWalk(rig, phase, moving) {
+      if (moving) {
+        rig.legL.rotation.x = Math.sin(phase) * 0.65;
+        rig.legR.rotation.x = -Math.sin(phase) * 0.65;
+        rig.armL.rotation.x = -Math.sin(phase) * 0.55;
+        rig.armR.rotation.x = Math.sin(phase) * 0.55;
+        rig.root.position.y = Math.abs(Math.cos(phase)) * 0.05;
+      } else {
+        rig.legL.rotation.x *= 0.82;
+        rig.legR.rotation.x *= 0.82;
+        rig.armL.rotation.x *= 0.82;
+        rig.armR.rotation.x *= 0.82;
+        rig.root.position.y = 0;
+      }
+    }
 
-    // Hewan Peliharaan Pendamping (Anjing Piko)
+    const playerRig = createDetailedHumanRig({
+      shirtColor: 0x2563eb, pantsColor: 0x1e293b, hairColor: 0x2b1b10, hatColor: 0xeab308
+    });
+    playerRig.root.position.set(state.playerPos.x, 0, state.playerPos.z);
+    scene.add(playerRig.root);
+
+    // Anjing Peliharaan Piko
     const petGroup = new THREE.Group();
-    const petBody = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.38, 0.72), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
+    const petBody = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.72), new THREE.MeshStandardMaterial({ color: 0xd97706 }));
     petBody.position.y = 0.32; petBody.castShadow = true;
     const petHead = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.36, 0.38), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
     petHead.position.set(0, 0.56, 0.38);
     petGroup.add(petBody, petHead);
     petGroup.position.set(state.playerPos.x + 1.4, 0, state.playerPos.z + 1.2);
     scene.add(petGroup);
-    interactables.push({ x: petGroup.position.x, z: petGroup.position.z, radius: 1.9, type: 'pet', label: 'Elus & Beri Makan Piko', dynamicPet: true });
+    interactables.push({ x: petGroup.position.x, z: petGroup.position.z, radius: 1.9, type: 'pet', label: 'Elus Piko', dynamicPet: true });
 
-    // Warga Desa NPC
-    const npcs = [
-      { name: 'Bu Sari (Toko Benih)', x: 13.5, z: -1.2, shirt: 0xec4899, hair: 0x3f2314 },
-      { name: 'Pak Budi (Pandai Besi)', x: 26.8, z: -9.5, shirt: 0x475569, hair: 0x1e293b },
-      { name: 'Raka (Nelayan)', x: 3.5, z: 26.5, shirt: 0x0284c7, hair: 0x451a03 }
-    ];
-    npcs.forEach(npc => {
-      const mesh = createCharacterMesh(npc.shirt, npc.hair);
-      mesh.position.set(npc.x, 0, npc.z);
-      scene.add(mesh);
-      interactables.push({ x: npc.x, z: npc.z, radius: 2.2, type: 'npc', label: `Bicara dengan ${npc.name}`, npcName: npc.name });
+    // Spawn 15 NPC di depan rumah HD masing-masing
+    const npcEntities = NPC_ROSTER.map(npc => {
+      const rig = createDetailedHumanRig({
+        shirtColor: npc.shirt, pantsColor: npc.pants, hairColor: npc.hair
+      });
+      const nx = npc.hx;
+      const nz = npc.hz + 3.2;
+      rig.root.position.set(nx, 0, nz);
+      scene.add(rig.root);
+      interactables.push({
+        x: nx, z: nz, radius: 2.0, type: 'npc',
+        label: `Bicara dengan ${npc.name} (${npc.role})`, npcName: npc.name
+      });
+      return { ...npc, rig, baseX: nx, baseZ: nz, phase: Math.random() * 6 };
     });
 
     // =========================================================================
-    // 9. KONTROL GERAK (KEYBOARD + JOYSTICK VIRTUAL) & DETEKSI COLLISION
+    // 9. KONTROL GERAK & COLLISION
     // =========================================================================
     const keys = {};
     window.addEventListener('keydown', e => {
@@ -954,7 +1044,6 @@
     });
     window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-    // Joystick Sentuh / Mouse
     const joyZone = document.getElementById('joystickZone');
     const joyKnob = document.getElementById('joystickKnob');
     let joyVec = { x: 0, y: 0 }, joyActive = false;
@@ -964,7 +1053,7 @@
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
       let dx = clientX - cx, dy = clientY - cy;
-      const maxR = 38;
+      const maxR = 37;
       const dist = Math.hypot(dx, dy);
       if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
       joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
@@ -977,7 +1066,7 @@
     joyZone.addEventListener('pointercancel', resetJoy);
 
     function canMoveTo(nx, nz) {
-      if (nx < -42 || nx > 42 || nz < -38 || nz > 31) return false;
+      if (nx < -42 || nx > 42 || nz < -38 || nz > 27) return false;
       const r = 0.42;
       for (const box of colliders) {
         if (nx + r > box.minX && nx - r < box.maxX && nz + r > box.minZ && nz - r < box.maxZ) {
@@ -988,14 +1077,12 @@
     }
 
     // =========================================================================
-    // 10. INTERAKSI & AKSI ALAT (KEBUN, TAMBANG, KAYU, PANCING, ARTISAN)
+    // 10. INTERAKSI & AKSI ALAT
     // =========================================================================
     let nearestInteractable = null;
     let hoveredFarmIdx = -1;
 
-    function addItem(key, qty = 1) {
-      state.inventory[key] = (state.inventory[key] || 0) + qty;
-    }
+    function addItem(key, qty = 1) { state.inventory[key] = (state.inventory[key] || 0) + qty; }
     function consumeItem(key, qty = 1) {
       if ((state.inventory[key] || 0) < qty) return false;
       state.inventory[key] -= qty;
@@ -1017,10 +1104,9 @@
 
     function triggerToolAction() {
       const tool = state.selectedTool;
-      const px = playerGroup.position.x + Math.sin(playerGroup.rotation.y) * 1.1;
-      const pz = playerGroup.position.z + Math.cos(playerGroup.rotation.y) * 1.1;
+      const px = playerRig.root.position.x + Math.sin(playerRig.root.rotation.y) * 1.1;
+      const pz = playerRig.root.position.z + Math.cos(playerRig.root.rotation.y) * 1.1;
 
-      // 1. Aksi pada petak kebun 10x10
       if (hoveredFarmIdx >= 0) {
         const cell = state.farm[hoveredFarmIdx];
         if (tool === 'hoe') {
@@ -1035,7 +1121,7 @@
         } else if (tool.startsWith('seed_')) {
           if (!cell.tilled) return showToast('Cangkul tanah dulu sebelum menanam!');
           if (cell.crop) return showToast('Petak ini sudah ditanami.');
-          if (!consumeItem(tool, 1)) return showToast('Benih habis! Beli di Toko Benih Sari.');
+          if (!consumeItem(tool, 1)) return showToast('Benih habis! Beli di Toko Benih.');
           cell.crop = ITEMS_META[tool].crop;
           cell.days = 0;
           showToast(`🌱 Menanam ${ITEMS_META[cell.crop].name}!`);
@@ -1053,7 +1139,6 @@
         return;
       }
 
-      // 2. Menebang Kayu (Kapak)
       if (tool === 'axe') {
         const tree = resourceNodes.find(n => n.active && n.type === 'tree' && Math.hypot(n.x - px, n.z - pz) < 2.3);
         if (!tree) return showToast('Dekati pohon di hutan barat untuk menebang.');
@@ -1067,13 +1152,12 @@
           advanceQuest('q2', gain);
           showToast(`🪓 Pohon tumbang! +${gain} Kayu Gelondong`);
         } else {
-          showToast(`🪓 Menebang pohon... (Sisa ketahanan: ${tree.hp})`);
+          showToast(`🪓 Menebang pohon... (Sisa: ${tree.hp})`);
         }
         updateHUD();
         return;
       }
 
-      // 3. Menambang Batu & Bijih Besi (Beliung)
       if (tool === 'pickaxe') {
         const rock = resourceNodes.find(n => n.active && n.type === 'rock' && Math.hypot(n.x - px, n.z - pz) < 2.3);
         if (!rock) return showToast('Dekati batu tambang di barat laut.');
@@ -1093,9 +1177,8 @@
         return;
       }
 
-      // 4. Memancing di Sungai Selatan
       if (tool === 'rod') {
-        if (playerGroup.position.z < 24.5) return showToast('🎣 Pergi ke dermaga sungai di selatan untuk memancing.');
+        if (playerRig.root.position.z < 23.0) return showToast('🎣 Pergi ke dermaga sungai di selatan untuk memancing.');
         if (!useStamina(4)) return;
         const bonus = state.toolLevels.rod * 0.12;
         if (Math.random() < 0.72 + bonus) {
@@ -1107,6 +1190,14 @@
         }
         updateHUD();
       }
+    }
+
+    function interactWithNPC(npcName) {
+      const npc = NPC_ROSTER.find(n => n.name === npcName);
+      if (!npc) return;
+      state.npcFriendship[npcName] = Math.min(100, (state.npcFriendship[npcName] || 15) + 5);
+      showToast(`💬 ${npc.name} (${npc.role}): "${npc.quote}" (+5 Pertemanan)`);
+      updateHUD();
     }
 
     function triggerInteract() {
@@ -1132,9 +1223,8 @@
           showToast(`🐶 ${state.pet.name} sudah dielus hari ini (${state.pet.affection}%).`);
         }
         updateHUD();
-      } else if (it.type === 'npc') {
-        state.npcFriendship[it.npcName] = Math.min(100, (state.npcFriendship[it.npcName] || 10) + 5);
-        showToast(`💬 ${it.npcName}: "Senang melihat lembah ini makin hidup!" (+5 Pertemanan)`);
+      } else if (it.type === 'npc' || it.type === 'npc_house') {
+        interactWithNPC(it.npcName);
       } else if (it.type === 'onsen') {
         const isWinterFest = state.season === 3 && state.day === 14;
         state.stamina = Math.min(state.maxStamina, state.stamina + (isWinterFest ? 80 : 45));
@@ -1147,7 +1237,7 @@
     }
 
     // =========================================================================
-    // 11. PERGANTIAN HARI, CUACA & PRODUKSI ARTISAN
+    // 11. PERGANTIAN HARI & CUACA
     // =========================================================================
     function sleepNextDay() {
       state.day += 1;
@@ -1157,20 +1247,15 @@
       const weathers = ['Cerah', 'Cerah', 'Berawan', 'Hujan'];
       state.weather = weathers[Math.floor(Math.random() * weathers.length)];
 
-      // Pertumbuhan Kebun
       state.farm.forEach(cell => {
-        if (cell.crop && (cell.watered || state.weather === 'Hujan')) {
-          cell.days += 1;
-        }
+        if (cell.crop && (cell.watered || state.weather === 'Hujan')) cell.days += 1;
         cell.watered = state.weather === 'Hujan';
       });
       syncFarmVisuals();
 
-      // Ternak Ayam & Sapi
       state.animals.chickens.forEach(c => { if (c.fed) c.productReady = true; c.fed = false; });
       state.animals.cows.forEach(c => { if (c.fed) c.productReady = true; c.fed = false; });
 
-      // Hewan peliharaan & mesin artisan
       state.pet.pettedToday = false;
       if (state.artisan.beehive.active) state.artisan.beehive.ready = true;
       if (state.artisan.jamMaker.active) {
@@ -1182,7 +1267,6 @@
         if (state.artisan.mill.daysLeft === 0) state.artisan.mill.ready = true;
       }
 
-      // Regenerasi Pohon, Batu & Foraging
       resourceNodes.forEach(n => { n.active = true; n.hp = 3; n.mesh.visible = true; });
       forageNodes.forEach(f => { f.collected = false; f.mesh.visible = true; });
 
@@ -1193,7 +1277,7 @@
     }
 
     // =========================================================================
-    // 12. MODAL UI (RUMAH/MASAK, TOKO, PANDAI BESI, KANDANG, ARTISAN, PETA HD)
+    // 12. MODAL UI (TERMASUK DAFTAR 15 NPC & RUMAH HD)
     // =========================================================================
     function getActiveFestival() {
       return FESTIVALS.find(f => f.season === state.season && f.day === state.day) || null;
@@ -1205,19 +1289,29 @@
       const body = document.getElementById('modalContent');
       overlay.style.display = 'flex';
 
-      if (type === 'house') {
+      if (type === 'npcs') {
+        title.textContent = '👥 15 Warga Desa & Rumah HD Lembah Harmoni';
+        body.innerHTML = `<div class="grid-cards">` + NPC_ROSTER.map(n => {
+          const friend = state.npcFriendship[n.name] || 20;
+          return `<div class="card">
+            <strong>${n.name}</strong>
+            <span>Peran: ${n.role}</span>
+            <span>Rumah HD: (${n.hx}, ${n.hz}) • ❤️ ${friend}%</span>
+            <button onclick="interactWithNPC('${n.name}')">Sapa (+5 ❤️)</button>
+          </div>`;
+        }).join('') + `</div>`;
+      } else if (type === 'house') {
         title.textContent = '🏠 Rumah Pemain — Istirahat & Dapur Memasak';
         body.innerHTML = `
-          <p style="margin-bottom:12px;color:#cbd5e1;">Pulihkan stamina penuh dengan tidur hingga besok pagi, atau masak hidangan bergizi.</p>
           <div class="grid-cards">
             <div class="card">
               <strong>🛏️ Tidur Hingga Besok</strong>
-              <span>Memulihkan 100% stamina, menyiram otomatis jika hujan, dan menyimpan progres.</span>
+              <span>Pulihkan 100% stamina & simpan progres.</span>
               <button onclick="sleepNextDay()">Tidur Sekarang</button>
             </div>
             <div class="card">
               <strong>🍲 Masak Sup Hangat Panen</strong>
-              <span>Bahan: 1 Lobak + 1 Jagung (+65 Stamina / Jual 260G)</span>
+              <span>Bahan: 1 Lobak + 1 Jagung (+65 Stamina)</span>
               <button onclick="cookStew()" ${(state.inventory.turnip && state.inventory.corn) ? '' : 'disabled'}>Masak Sup</button>
             </div>
           </div>`;
@@ -1235,12 +1329,12 @@
           }).join('') +
           `<div class="card">
             <strong>🐔 Tambah Ayam Baru</strong>
-            <span>Menghasilkan telur setiap hari setelah diberi pakan.</span>
+            <span>Menghasilkan telur setelah diberi pakan.</span>
             <button onclick="buyAnimal('chicken', 350)" ${state.gold >= 350 ? '' : 'disabled'}>Beli Ayam (350 G)</button>
           </div>
           <div class="card">
             <strong>🐄 Tambah Sapi Perah</strong>
-            <span>Menghasilkan susu segar bernilai tinggi.</span>
+            <span>Menghasilkan susu segar.</span>
             <button onclick="buyAnimal('cow', 700)" ${state.gold >= 700 ? '' : 'disabled'}>Beli Sapi (700 G)</button>
           </div>
         </div>`;
@@ -1255,27 +1349,26 @@
         ];
         body.innerHTML = `<div class="grid-cards">` + tools.map(t => {
           const lvl = state.toolLevels[t.key];
-          const costGold = lvl * 300;
-          const costOre = lvl * 2;
+          const costGold = lvl * 300, costOre = lvl * 2;
           const maxed = lvl >= 3;
           const canUp = !maxed && state.gold >= costGold && (state.inventory.ore || 0) >= costOre;
           return `<div class="card">
             <strong>${t.name} (Lv.${lvl})</strong>
-            <span>${maxed ? 'Level Maksimal Tercapai!' : `Syarat: ${costGold} G + ${costOre} Bijih Besi`}</span>
+            <span>${maxed ? 'Level Maksimal!' : `Syarat: ${costGold} G + ${costOre} Bijih Besi`}</span>
             <button onclick="upgradeTool('${t.key}')" ${canUp ? '' : 'disabled'}>${maxed ? 'Maksimal' : `Upgrade ke Lv.${lvl + 1}`}</button>
           </div>`;
         }).join('') + `</div>`;
       } else if (type === 'barn') {
-        title.textContent = '🐄 Kandang Ternak (Ayam & Sapi)';
+        title.textContent = '🐄 Kandang Ternak';
         body.innerHTML = `<div class="grid-cards">` +
           state.animals.chickens.map((c, idx) => `<div class="card">
             <strong>🐔 Ayam ${c.name}</strong>
-            <span>Status: ${c.productReady ? '🥚 Telur Siap Ambil!' : (c.fed ? 'Sudah makan' : 'Lapar')}</span>
-            <button onclick="careAnimal('chickens', ${idx})">${c.productReady ? 'Ambil Telur' : 'Beri Pakan (Gratis)'}</button>
+            <span>${c.productReady ? '🥚 Telur Siap Ambil!' : (c.fed ? 'Sudah makan' : 'Lapar')}</span>
+            <button onclick="careAnimal('chickens', ${idx})">${c.productReady ? 'Ambil Telur' : 'Beri Pakan'}</button>
           </div>`).join('') +
           state.animals.cows.map((c, idx) => `<div class="card">
             <strong>🐄 Sapi ${c.name}</strong>
-            <span>Status: ${c.productReady ? '🥛 Susu Siap Perah!' : (c.fed ? 'Sudah makan' : 'Lapar')}</span>
+            <span>${c.productReady ? '🥛 Susu Siap Perah!' : (c.fed ? 'Sudah makan' : 'Lapar')}</span>
             <button onclick="careAnimal('cows', ${idx})">${c.productReady ? 'Perah Susu' : 'Beri Rumput'}</button>
           </div>`).join('') + `</div>`;
       } else if (type === 'artisan') {
@@ -1284,19 +1377,19 @@
         body.innerHTML = `<div class="grid-cards">
           <div class="card">
             <strong>🐝 Sarang Lebah Madu</strong>
-            <span>${a.beehive.ready ? 'Madu Artisan siap dipanen!' : 'Memproduksi madu otomatis setiap pagi.'}</span>
+            <span>${a.beehive.ready ? 'Madu Artisan siap!' : 'Aktif setiap pagi.'}</span>
             <button onclick="collectArtisan('beehive')" ${a.beehive.ready ? '' : 'disabled'}>Ambil Madu Artisan</button>
           </div>
           <div class="card">
             <strong>🍓 Pembuat Selai Artisan</strong>
-            <span>${a.jamMaker.ready ? 'Selai Stroberi siap!' : (a.jamMaker.active ? `Proses (${a.jamMaker.daysLeft} hari lagi)` : 'Bahan: 2 Stroberi Merah')}</span>
+            <span>${a.jamMaker.ready ? 'Selai Stroberi siap!' : (a.jamMaker.active ? `Proses (${a.jamMaker.daysLeft} hari)` : 'Bahan: 2 Stroberi')}</span>
             <button onclick="useArtisan('jamMaker')" ${(a.jamMaker.ready || (!a.jamMaker.active && (state.inventory.berry || 0) >= 2)) ? '' : 'disabled'}>
               ${a.jamMaker.ready ? 'Ambil Selai' : 'Olah 2 Stroberi'}
             </button>
           </div>
           <div class="card">
             <strong>🌾 Penggiling Tepung</strong>
-            <span>${a.mill.ready ? 'Tepung Halus siap!' : (a.mill.active ? `Proses (${a.mill.daysLeft} hari lagi)` : 'Bahan: 2 Gandum Emas')}</span>
+            <span>${a.mill.ready ? 'Tepung Halus siap!' : (a.mill.active ? `Proses (${a.mill.daysLeft} hari)` : 'Bahan: 2 Gandum')}</span>
             <button onclick="useArtisan('mill')" ${(a.mill.ready || (!a.mill.active && (state.inventory.wheat || 0) >= 2)) ? '' : 'disabled'}>
               ${a.mill.ready ? 'Ambil Tepung' : 'Giling 2 Gandum'}
             </button>
@@ -1305,21 +1398,21 @@
       } else if (type === 'shipping') {
         const fest = getActiveFestival();
         const mult = fest ? fest.bonusSell : 1;
-        title.textContent = `📦 Kotak Jual Hasil Bumi (Bonus Hari Ini: x${mult.toFixed(2)})`;
+        title.textContent = `📦 Kotak Jual Hasil Bumi (Bonus: x${mult.toFixed(2)})`;
         const sellables = Object.keys(state.inventory).filter(k => ITEMS_META[k] && !k.startsWith('seed_'));
         body.innerHTML = sellables.length === 0
-          ? `<p>Tas hasil bumi masih kosong. Panen tanaman, pancing ikan, atau olah produk artisan!</p>`
+          ? `<p>Tas hasil bumi masih kosong.</p>`
           : `<div class="grid-cards">` + sellables.map(k => {
               const qty = state.inventory[k];
               const price = Math.round(ITEMS_META[k].sell * mult);
               return `<div class="card">
                 <strong>${ITEMS_META[k].name} (x${qty})</strong>
-                <span>Harga Jual: ${price} G / unit</span>
+                <span>Harga: ${price} G / unit</span>
                 <button onclick="sellItem('${k}')">Jual 1 (+${price} G)</button>
               </div>`;
             }).join('') + `</div>`;
       } else if (type === 'bag') {
-        title.textContent = '🎒 Isi Tas & Konsumsi Makanan';
+        title.textContent = '🎒 Isi Tas';
         const keysInv = Object.keys(state.inventory);
         body.innerHTML = keysInv.length === 0 ? '<p>Tas kosong.</p>' : `<div class="grid-cards">` + keysInv.map(k => {
           const m = ITEMS_META[k] || { name: k };
@@ -1330,7 +1423,7 @@
           </div>`;
         }).join('') + `</div>`;
       } else if (type === 'quests') {
-        title.textContent = '📜 Papan Misi Warga Lembah Harmoni';
+        title.textContent = '📜 Papan Misi Warga';
         body.innerHTML = `<div class="grid-cards">` + state.quests.map(q => {
           const done = q.progress >= q.target;
           return `<div class="card">
@@ -1342,20 +1435,16 @@
           </div>`;
         }).join('') + `</div>`;
       } else if (type === 'calendar') {
-        title.textContent = '🗓️ Kalender Festival & Event Harian';
+        title.textContent = '🗓️ Kalender Festival';
         body.innerHTML = `<div class="grid-cards">` + FESTIVALS.map(f => `
           <div class="card">
             <strong>${f.name}</strong>
-            <span>Jadwal: ${SEASONS[f.season]} • Hari ke-${f.day}</span>
+            <span>${SEASONS[f.season]} • Hari ke-${f.day}</span>
             <span>${f.desc}</span>
           </div>`).join('') + `</div>`;
       } else if (type === 'fullmap') {
-        title.textContent = '🗺️ Peta Lokasi HD — Lembah Harmoni 3D';
-        body.innerHTML = `
-          <canvas id="fullMapCanvas" width="560" height="560"></canvas>
-          <p style="margin-top:10px;font-size:13px;color:#cbd5e1;text-align:center;">
-            Titik Kuning = Posisi Kamu • Garis Abu-Abu = Jalan Batu HD • Ikon Gedung = Rumah, Kebun, Kandang, Toko, Pandai Besi & Pemandian Air Panas
-          </p>`;
+        title.textContent = '🗺️ Peta Lokasi HD — 15 Rumah NPC & Lembah Harmoni';
+        body.innerHTML = `<canvas id="fullMapCanvas" width="560" height="560"></canvas>`;
         renderHDMapCanvas(document.getElementById('fullMapCanvas'), true);
       }
     }
@@ -1365,8 +1454,7 @@
     function buySeed(k) {
       const m = ITEMS_META[k];
       if (state.gold < m.buy) return;
-      state.gold -= m.buy;
-      addItem(k, 1);
+      state.gold -= m.buy; addItem(k, 1);
       updateHUD(); openModal('shop');
     }
     function buyAnimal(kind, price) {
@@ -1374,24 +1462,23 @@
       state.gold -= price;
       if (kind === 'chicken') state.animals.chickens.push({ id: 'c' + Date.now(), name: 'Pipi', fed: false, productReady: false });
       else state.animals.cows.push({ id: 'm' + Date.now(), name: 'Bela', fed: false, productReady: false });
-      showToast('🎉 Hewan ternak baru ditambahkan ke kandang!');
+      showToast('🎉 Hewan ternak baru ditambahkan!');
       updateHUD(); openModal('shop');
     }
     function upgradeTool(key) {
       const lvl = state.toolLevels[key];
       const costGold = lvl * 300, costOre = lvl * 2;
       if (lvl >= 3 || state.gold < costGold || !consumeItem('ore', costOre)) return;
-      state.gold -= costGold;
-      state.toolLevels[key] = lvl + 1;
+      state.gold -= costGold; state.toolLevels[key] = lvl + 1;
       buildToolbar(); updateHUD(); openModal('blacksmith');
-      showToast(`⚒️ Alat berhasil di-upgrade ke Level ${lvl + 1}!`);
+      showToast(`⚒️ Alat di-upgrade ke Level ${lvl + 1}!`);
     }
     function careAnimal(group, idx) {
       const a = state.animals[group][idx];
       if (a.productReady) {
         a.productReady = false;
         addItem(group === 'chickens' ? 'egg' : 'milk', 1);
-        showToast(group === 'chickens' ? '🥚 Mengambil 1 Telur Ayam!' : '🥛 Memerah 1 Susu Sapi!');
+        showToast(group === 'chickens' ? '🥚 Mengambil 1 Telur!' : '🥛 Memerah 1 Susu!');
       } else {
         a.fed = true;
         showToast(`🌾 ${a.name} sudah diberi makan!`);
@@ -1400,8 +1487,7 @@
     }
     function collectArtisan(key) {
       if (key === 'beehive' && state.artisan.beehive.ready) {
-        state.artisan.beehive.ready = false;
-        addItem('honey', 1);
+        state.artisan.beehive.ready = false; addItem('honey', 1);
         showToast('🍯 Memanen 1 Madu Artisan!');
       }
       updateHUD(); openModal('artisan');
@@ -1416,14 +1502,13 @@
         const req = key === 'jamMaker' ? 'berry' : 'wheat';
         if (!consumeItem(req, 2)) return;
         a.active = true; a.daysLeft = 1;
-        showToast('⚙️ Mesin artisan mulai memproses (selesai besok pagi)!');
+        showToast('⚙️ Mesin artisan mulai memproses!');
       }
       updateHUD(); openModal('artisan');
     }
     function cookStew() {
       if (!consumeItem('turnip', 1) || !consumeItem('corn', 1)) return;
-      addItem('stew', 1);
-      showToast('🍲 Berhasil memasak Sup Hangat Panen!');
+      addItem('stew', 1); showToast('🍲 Berhasil memasak Sup Hangat Panen!');
       updateHUD(); openModal('house');
     }
     function eatFood(k) {
@@ -1436,21 +1521,19 @@
       if (!consumeItem(k, 1)) return;
       const fest = getActiveFestival();
       const earn = Math.round(ITEMS_META[k].sell * (fest ? fest.bonusSell : 1));
-      state.gold += earn;
-      showToast(`💰 Terjual +${earn} G!`);
+      state.gold += earn; showToast(`💰 Terjual +${earn} G!`);
       updateHUD(); openModal('shipping');
     }
     function claimQuest(id) {
       const q = state.quests.find(x => x.id === id);
       if (!q || q.claimed || q.progress < q.target) return;
-      q.claimed = true;
-      state.gold += q.reward;
+      q.claimed = true; state.gold += q.reward;
       showToast(`🏆 Misi selesai! +${q.reward} G`);
       updateHUD(); openModal('quests');
     }
 
     // =========================================================================
-    // 13. MINIMAP HD & PETA LOKASI DETAIL (REAL-TIME)
+    // 13. MINIMAP HD & PETA LOKASI DETAIL
     // =========================================================================
     const minimapCanvas = document.getElementById('minimapCanvas');
 
@@ -1458,86 +1541,57 @@
       if (!targetCanvas) return;
       const ctx = targetCanvas.getContext('2d');
       const W = targetCanvas.width, H = targetCanvas.height;
-      const mapScale = W / 90; // Dunia -45 .. +45
-      const toX = wx => (wx + 45) * mapScale;
-      const toY = wz => (wz + 45) * mapScale;
+      const mapScale = W / 96;
+      const toX = wx => (wx + 48) * mapScale;
+      const toY = wz => (wz + 48) * mapScale;
 
-      // Latar rumput HD dengan grid kontur
       ctx.fillStyle = '#244229';
       ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-      ctx.lineWidth = 1;
-      for (let g = -40; g <= 40; g += 10) {
-        ctx.beginPath(); ctx.moveTo(toX(g), 0); ctx.lineTo(toX(g), H); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, toY(g)); ctx.lineTo(W, toY(g)); ctx.stroke();
-      }
 
-      // Zona Hutan & Tambang (Barat)
-      ctx.fillStyle = '#17301c';
-      ctx.fillRect(toX(-42), toY(-36), 24 * mapScale, 46 * mapScale);
-
-      // Sungai Selatan
       ctx.fillStyle = '#0284c7';
-      ctx.fillRect(0, toY(29), W, 16 * mapScale);
+      ctx.fillRect(0, toY(27.2), W, 20 * mapScale);
 
-      // Pemandian Air Panas
       ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(toX(29), toY(-26), 4.6 * mapScale, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(toX(28), toY(-28), 4.4 * mapScale, 0, Math.PI * 2); ctx.fill();
 
-      // Kebun 10x10
       ctx.fillStyle = '#784b2a';
-      ctx.fillRect(toX(-23), toY(7), 13.5 * mapScale, 13.5 * mapScale);
-      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.5;
-      ctx.strokeRect(toX(-23), toY(7), 13.5 * mapScale, 13.5 * mapScale);
+      ctx.fillRect(toX(-22.1), toY(6.9), 13.5 * mapScale, 13.5 * mapScale);
 
-      // Jalanan Batu HD pada Peta
-      ctx.fillStyle = '#b8afa2';
+      // Jalan HD
+      ctx.fillStyle = '#c2b8aa';
       ROAD_SEGMENTS.forEach(s => {
         ctx.fillRect(toX(s.x - s.w / 2), toY(s.z - s.d / 2), s.w * mapScale, s.d * mapScale);
       });
 
-      // Bangunan & Landmark
-      const landmarks = [
-        { x: 0, z: -3, color: '#f59e0b', tag: '🏠 Rumah' },
-        { x: -16, z: -5, color: '#ef4444', tag: '🐄 Kandang' },
-        { x: 15, z: -5, color: '#3b82f6', tag: '🏪 Toko' },
-        { x: 29, z: -12, color: '#94a3b8', tag: '⚒️ Besi' },
-        { x: 29, z: -26, color: '#7dd3fc', tag: '♨️ Onsen' },
-        { x: -16, z: 14, color: '#a3e635', tag: '🌱 Kebun' },
-        { x: -29, z: -18, color: '#4ade80', tag: '🌲 Hutan/Tambang' },
-        { x: 0, z: 28, color: '#38bdf8', tag: '🎣 Sungai' }
-      ];
-
-      landmarks.forEach(lm => {
-        const lx = toX(lm.x), ly = toY(lm.z);
-        ctx.fillStyle = lm.color;
-        ctx.beginPath(); ctx.arc(lx, ly, showFullLabels ? 7 : 5, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = showFullLabels ? 'bold 13px sans-serif' : 'bold 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(lm.tag, lx, ly - (showFullLabels ? 11 : 8));
+      // Rumah 15 NPC (titik ungu/oranye lembut)
+      NPC_ROSTER.forEach(n => {
+        ctx.fillStyle = '#f472b6';
+        ctx.beginPath(); ctx.arc(toX(n.hx), toY(n.hz), showFullLabels ? 4.5 : 3.2, 0, Math.PI * 2); ctx.fill();
+        if (showFullLabels) {
+          ctx.fillStyle = '#fef08a';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(n.name, toX(n.hx), toY(n.hz) - 6);
+        }
       });
 
-      // Posisi & Arah Hadap Pemain
-      const px = toX(playerGroup.position.x), py = toY(playerGroup.position.z);
+      // Rumah Pemain
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath(); ctx.arc(toX(0), toY(-2), showFullLabels ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+
+      // Posisi Pemain
+      const px = toX(playerRig.root.position.x), py = toY(playerRig.root.position.z);
       ctx.save();
       ctx.translate(px, py);
-      ctx.rotate(-playerGroup.rotation.y);
+      ctx.rotate(-playerRig.root.rotation.y);
       ctx.fillStyle = '#fde047';
-      ctx.beginPath();
-      ctx.moveTo(0, 9);
-      ctx.lineTo(-6, -6);
-      ctx.lineTo(6, -6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(-5.5, -5.5); ctx.lineTo(5.5, -5.5); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.restore();
     }
 
     // =========================================================================
-    // 14. UPDATE HUD, TOOLBAR & LOOP ANIMASI UTAMA
+    // 14. UPDATE HUD & LOOP ANIMASI UTAMA
     // =========================================================================
     function buildToolbar() {
       const tb = document.getElementById('toolbar');
@@ -1553,14 +1607,12 @@
     function selectTool(id) { state.selectedTool = id; buildToolbar(); }
 
     function getCurrentZoneName(x, z) {
-      if (z > 23) return 'Dermaga Sungai Selatan';
+      if (z > 22.5) return 'Dermaga Sungai Selatan';
       if (x < -10 && z > 5) return 'Kebun 10x10';
-      if (x < -10 && z < -2 && x > -22) return 'Area Kandang Ternak';
-      if (x <= -22) return 'Hutan Kayu & Tambang Barat';
-      if (x > 22 && z < -20) return 'Pemandian Air Panas';
-      if (x > 22) return 'Bengkel Pandai Besi';
-      if (x > 9) return 'Area Toko Desa';
-      return 'Halaman Rumah & Artisan';
+      if (x <= -22) return 'Hutan & Tambang Barat';
+      if (x > 22 && z < -22) return 'Pemandian Air Panas';
+      if (x > 12) return 'Permukiman Timur (15 NPC)';
+      return 'Pusat Lembah Harmoni';
     }
 
     function updateHUD() {
@@ -1575,9 +1627,9 @@
       const fest = getActiveFestival();
       document.getElementById('hudEvent').textContent = fest
         ? `🎉 FESTIVAL: ${fest.name} — ${fest.desc}`
-        : `📅 Info Harian: Cuaca ${state.weather} • Cek Papan Misi & Sarang Lebah!`;
+        : `📅 15 Warga Desa & Rumah HD Aktif • Cuaca: ${state.weather}`;
 
-      document.getElementById('zoneLabel').textContent = `📍 ${getCurrentZoneName(playerGroup.position.x, playerGroup.position.z)}`;
+      document.getElementById('zoneLabel').textContent = `📍 ${getCurrentZoneName(playerRig.root.position.x, playerRig.root.position.z)}`;
       buildToolbar();
     }
     updateHUD();
@@ -1590,26 +1642,24 @@
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
-      // Waktu berjalan perlahan (1 detik nyata = 2 menit game)
       state.timeMinutes += dt * 2;
       if (state.timeMinutes >= 1440) state.timeMinutes -= 1440;
 
-      // Pencahayaan Siang / Senja / Malam
       const hour = (state.timeMinutes / 60) % 24;
       const isNight = hour >= 19 || hour < 5;
       const sunFactor = Math.max(0.18, Math.sin(((hour - 5) / 14) * Math.PI));
       sunLight.intensity = isNight ? 0.25 : 0.4 + sunFactor * 1.15;
-      hemiLight.intensity = isNight ? 0.32 : 0.72;
+      hemiLight.intensity = isNight ? 0.34 : 0.78;
       scene.background.setHex(isNight ? 0x0f172a : (state.weather === 'Hujan' ? 0x64748b : 0x8ecae6));
       scene.fog.color.copy(scene.background);
 
       streetLamps.forEach(l => {
-        l.ptLight.intensity = isNight ? 1.8 : 0;
-        l.bulbMat.emissiveIntensity = isNight ? 1.4 : 0.2;
+        l.ptLight.intensity = isNight ? 1.7 : 0;
+        l.bulbMat.emissiveIntensity = isNight ? 1.35 : 0.2;
       });
-      buildingWindows.forEach(w => { w.emissiveIntensity = isNight ? 1.1 : 0.15; });
+      buildingWindows.forEach(w => { w.emissiveIntensity = isNight ? 1.05 : 0.15; });
 
-      // Gerak Pemain
+      // Gerak Pemain + Animasi Kaki/Tangan HD
       let mx = joyVec.x, mz = joyVec.y;
       if (keys['KeyW'] || keys['ArrowUp']) mz -= 1;
       if (keys['KeyS'] || keys['ArrowDown']) mz += 1;
@@ -1617,36 +1667,41 @@
       if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
 
       const len = Math.hypot(mx, mz);
-      if (len > 0.05) {
+      const isMoving = len > 0.05;
+      if (isMoving) {
         mx /= len; mz /= len;
-        const speed = 7.4 * dt;
-        const nx = playerGroup.position.x + mx * speed;
-        const nz = playerGroup.position.z + mz * speed;
-        if (canMoveTo(nx, playerGroup.position.z)) playerGroup.position.x = nx;
-        if (canMoveTo(playerGroup.position.x, nz)) playerGroup.position.z = nz;
-        playerGroup.rotation.y = Math.atan2(mx, mz);
-        playerGroup.position.y = Math.abs(Math.sin(now * 0.012)) * 0.09;
-      } else {
-        playerGroup.position.y = 0;
+        const speed = 7.6 * dt;
+        const nx = playerRig.root.position.x + mx * speed;
+        const nz = playerRig.root.position.z + mz * speed;
+        if (canMoveTo(nx, playerRig.root.position.z)) playerRig.root.position.x = nx;
+        if (canMoveTo(playerRig.root.position.x, nz)) playerRig.root.position.z = nz;
+        playerRig.root.rotation.y = Math.atan2(mx, mz);
       }
+      animateHumanWalk(playerRig, now * 0.013, isMoving);
 
-      // Piko mengikuti pemain
-      const pdx = playerGroup.position.x - petGroup.position.x;
-      const pdz = playerGroup.position.z - petGroup.position.z;
+      // Animasi ringan 15 NPC di depan rumah masing-masing
+      npcEntities.forEach(n => {
+        n.phase += dt * 1.6;
+        n.rig.headGroup.rotation.y = Math.sin(n.phase * 0.7) * 0.22;
+        n.rig.armR.rotation.x = Math.sin(n.phase) * 0.12;
+      });
+
+      // Anjing Piko mengikuti pemain
+      const pdx = playerRig.root.position.x - petGroup.position.x;
+      const pdz = playerRig.root.position.z - petGroup.position.z;
       const pdist = Math.hypot(pdx, pdz);
       if (pdist > 2.1) {
-        petGroup.position.x += (pdx / pdist) * 5.2 * dt;
-        petGroup.position.z += (pdz / pdist) * 5.2 * dt;
+        petGroup.position.x += (pdx / pdist) * 5.4 * dt;
+        petGroup.position.z += (pdz / pdist) * 5.4 * dt;
         petGroup.rotation.y = Math.atan2(pdx, pdz);
       }
 
-      // Update Posisi Interactable Piko
       const petInter = interactables.find(i => i.dynamicPet);
       if (petInter) { petInter.x = petGroup.position.x; petInter.z = petGroup.position.z; }
 
-      // Deteksi Kotak Target Kebun 10x10 di depan pemain
-      const lookX = playerGroup.position.x + Math.sin(playerGroup.rotation.y) * 1.1;
-      const lookZ = playerGroup.position.z + Math.cos(playerGroup.rotation.y) * 1.1;
+      // Kotak Target Kebun 10x10
+      const lookX = playerRig.root.position.x + Math.sin(playerRig.root.rotation.y) * 1.1;
+      const lookZ = playerRig.root.position.z + Math.cos(playerRig.root.rotation.y) * 1.1;
       hoveredFarmIdx = -1;
       let bestDist = 1.1;
       for (let i = 0; i < 100; i++) {
@@ -1665,7 +1720,7 @@
       let minInterDist = Infinity;
       for (const it of interactables) {
         if (it.type === 'forage' && forageNodes[it.refIdx].collected) continue;
-        const dist = Math.hypot(it.x - playerGroup.position.x, it.z - playerGroup.position.z);
+        const dist = Math.hypot(it.x - playerRig.root.position.x, it.z - playerRig.root.position.z);
         if (dist <= it.radius && dist < minInterDist) {
           minInterDist = dist;
           nearestInteractable = it;
@@ -1679,9 +1734,8 @@
         promptEl.style.display = 'none';
       }
 
-      // Kamera Smooth Mengikuti Pemain
-      camera.position.lerp(new THREE.Vector3(playerGroup.position.x, 16.5, playerGroup.position.z + 20.5), 0.1);
-      camera.lookAt(playerGroup.position.x, 1.0, playerGroup.position.z - 1.5);
+      camera.position.lerp(new THREE.Vector3(playerRig.root.position.x, 16.5, playerRig.root.position.z + 20.5), 0.1);
+      camera.lookAt(playerRig.root.position.x, 1.1, playerRig.root.position.z - 1.5);
 
       renderHDMapCanvas(minimapCanvas, false);
 
