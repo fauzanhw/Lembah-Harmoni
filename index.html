@@ -534,7 +534,7 @@
         ctx.fillStyle = '#756a5c';
         ctx.fillRect(0, 0, 1024, 1024);
         bctx.fillStyle = '#363636';
-        ctx.fillRect(0, 0, 1024, 1024);
+        bctx.fillRect(0, 0, 1024, 1024);
         const rows = 12, cols = 8;
         const cw = 1024 / cols, ch = 1024 / rows;
         for (let r = 0; r < rows; r++) {
@@ -617,7 +617,7 @@
     }
 
     // =========================================================================
-    // 3. SETUP THREE.JS SCENE & PENCAHAYAAN ULTRA HD
+    // 3. SETUP THREE.JS SCENE, ENVIRONMENT REFLECTION & SHADOW MENGIKUTI PEMAIN
     // =========================================================================
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -626,29 +626,63 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.12;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x8ecae6);
-    scene.fog = new THREE.FogExp2(0x9bd1e5, 0.0046);
+    scene.fog = new THREE.FogExp2(0x9bd1e5, 0.0044);
+
+    function createValleyEnvironmentMap() {
+      const envScene = new THREE.Scene();
+      const skyGeo = new THREE.SphereGeometry(50, 32, 24);
+      const skyCanvas = document.createElement('canvas');
+      skyCanvas.width = 512; skyCanvas.height = 256;
+      const sctx = skyCanvas.getContext('2d');
+      const grad = sctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, '#1d4ed8');
+      grad.addColorStop(0.45, '#7dd3fc');
+      grad.addColorStop(0.52, '#fef3c7');
+      grad.addColorStop(0.56, '#4d7c0f');
+      grad.addColorStop(1.0, '#14532d');
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 512, 256);
+      sctx.fillStyle = '#fffbeb';
+      sctx.beginPath(); sctx.arc(360, 72, 24, 0, Math.PI * 2); sctx.fill();
+
+      const skyTex = new THREE.CanvasTexture(skyCanvas);
+      const skyDome = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide }));
+      envScene.add(skyDome);
+
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+      const envRT = pmrem.fromScene(envScene, 0.035);
+      pmrem.dispose();
+      return envRT.texture;
+    }
+    scene.environment = createValleyEnvironmentMap();
 
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 320);
     camera.position.set(0, 17, 22);
 
-    const hemiLight = new THREE.HemisphereLight(0xdff4ff, 0x3b5e36, 0.8);
+    const hemiLight = new THREE.HemisphereLight(0xdff4ff, 0x3b5e36, 0.85);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff5db, 1.35);
-    sunLight.position.set(34, 50, 30);
+    const sunOffset = new THREE.Vector3(24, 38, 22);
+    const sunLight = new THREE.DirectionalLight(0xfff5db, 1.45);
+    sunLight.position.copy(sunOffset);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(2048, 2048);
-    sunLight.shadow.camera.near = 6;
-    sunLight.shadow.camera.far = 160;
-    const d = 58;
-    sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
-    sunLight.shadow.bias = -0.0012; sunLight.shadow.normalBias = 0.035;
+    sunLight.shadow.camera.near = 4;
+    sunLight.shadow.camera.far = 115;
+    const shadowFrustum = 26;
+    sunLight.shadow.camera.left = -shadowFrustum;
+    sunLight.shadow.camera.right = shadowFrustum;
+    sunLight.shadow.camera.top = shadowFrustum;
+    sunLight.shadow.camera.bottom = -shadowFrustum;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.normalBias = 0.025;
     scene.add(sunLight);
+    scene.add(sunLight.target);
 
     const grassTex = createHDTextureSet('grass');
     grassTex.map.repeat.set(36, 36);
@@ -660,7 +694,7 @@
 
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(180, 180),
-      new THREE.MeshStandardMaterial({ map: grassTex.map, bumpMap: grassTex.bumpMap, bumpScale: 0.09, roughness: 0.86 })
+      new THREE.MeshStandardMaterial({ map: grassTex.map, bumpMap: grassTex.bumpMap, bumpScale: 0.09, roughness: 0.86, envMapIntensity: 0.45 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
@@ -724,13 +758,15 @@
         new THREE.MeshStandardMaterial({ color: 0x595043, roughness: 0.92 })
       );
       borderMesh.position.set(seg.x, 0.02, seg.z);
+      borderMesh.receiveShadow = true;
       scene.add(borderMesh);
 
       const roadMesh = new THREE.Mesh(
         new THREE.BoxGeometry(seg.w, 0.06, seg.d),
-        new THREE.MeshStandardMaterial({ map: rMap, bumpMap: rBump, bumpScale: 0.12, roughness: 0.78 })
+        new THREE.MeshStandardMaterial({ map: rMap, bumpMap: rBump, bumpScale: 0.12, roughness: 0.72, envMapIntensity: 0.6 })
       );
       roadMesh.position.set(seg.x, 0.045, seg.z);
+      roadMesh.receiveShadow = true;
       scene.add(roadMesh);
     });
 
@@ -756,7 +792,7 @@
 
     function addStreetLamp(x, z) {
       const g = new THREE.Group();
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 3.6, 10), new THREE.MeshStandardMaterial({ color: 0x262b28, metalness: 0.5, roughness: 0.45 }));
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 3.6, 10), new THREE.MeshStandardMaterial({ color: 0x262b28, metalness: 0.7, roughness: 0.3, envMapIntensity: 1.2 }));
       post.position.y = 1.8; post.castShadow = true;
       const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.25 });
       const lantern = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.46, 0.4), bulbMat);
@@ -771,7 +807,7 @@
     [[-3.0, 5.5], [3.0, 18.5], [14, 5.2], [27.0, -6], [-21.0, -8], [10, 19.0]].forEach(([x, z]) => addStreetLamp(x, z));
 
     // =========================================================================
-    // 5. BANGUNAN RUMAH HD DENGAN BUMPMAP
+    // 5. BANGUNAN RUMAH HD DENGAN LIS ATAP & KUSEN BERLAPIS
     // =========================================================================
     const colliders = [];
     const interactables = [];
@@ -795,9 +831,17 @@
       wall.position.y = 0.48 + h / 2; wall.castShadow = true; wall.receiveShadow = true;
       group.add(wall);
 
+      // Lis dinding atas sebelum atap
+      const eaveTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 0.28, 0.16, d + 0.28),
+        new THREE.MeshStandardMaterial({ map: woodTex.map, color: 0x4a2e19, roughness: 0.7 })
+      );
+      eaveTrim.position.y = 0.48 + h + 0.04; eaveTrim.castShadow = true;
+      group.add(eaveTrim);
+
       const roof = new THREE.Mesh(
         new THREE.ConeGeometry(Math.max(w, d) * 0.78, h * 0.72, 4),
-        new THREE.MeshStandardMaterial({ map: roofTex.map, bumpMap: roofTex.bumpMap, bumpScale: 0.12, color: roofColor || 0xffffff, roughness: 0.62 })
+        new THREE.MeshStandardMaterial({ map: roofTex.map, bumpMap: roofTex.bumpMap, bumpScale: 0.12, color: roofColor || 0xffffff, roughness: 0.58, envMapIntensity: 0.7 })
       );
       roof.rotation.y = Math.PI / 4;
       roof.scale.set(w / Math.max(w, d), 1, d / Math.max(w, d));
@@ -809,21 +853,26 @@
       group.add(chimney);
 
       const doorW = 1.1, doorH = 1.95;
-      const door = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.16), new THREE.MeshStandardMaterial({ map: woodTex.map, bumpMap: woodTex.bumpMap, bumpScale: 0.06, roughness: 0.6 }));
+      const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.22, doorH + 0.14, 0.18), new THREE.MeshStandardMaterial({ color: 0x3f2314 }));
+      doorFrame.position.set(0, 0.48 + doorH / 2 + 0.04, d / 2 + 0.04);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(doorW, doorH, 0.2), new THREE.MeshStandardMaterial({ map: woodTex.map, bumpMap: woodTex.bumpMap, bumpScale: 0.06, roughness: 0.6 }));
+      door.position.set(0, 0.48 + doorH / 2, d / 2 + 0.07);
       const porch = new THREE.Mesh(new THREE.BoxGeometry(doorW + 0.9, 0.2, 0.85), new THREE.MeshStandardMaterial({ map: woodTex.map, roughness: 0.8 }));
-      door.position.set(0, 0.48 + doorH / 2, d / 2 + 0.06);
       porch.position.set(0, 0.1, d / 2 + 0.45);
-      group.add(door, porch);
+      porch.receiveShadow = true;
+      group.add(doorFrame, door, porch);
 
-      const winMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, emissive: 0xfbbf24, emissiveIntensity: 0.15, roughness: 0.2 });
+      const winMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, emissive: 0xfbbf24, emissiveIntensity: 0.15, roughness: 0.12, metalness: 0.2, envMapIntensity: 1.4 });
       buildingWindows.push(winMat);
       [-w * 0.28, w * 0.28].forEach(wx => {
         if (Math.abs(wx) > 1.0) {
-          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.16), new THREE.MeshStandardMaterial({ color: 0x4a2e19 }));
-          const glass = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.7, 0.2), winMat);
+          const frame = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.94, 0.18), new THREE.MeshStandardMaterial({ color: 0x4a2e19 }));
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.72, 0.22), winMat);
+          const sill = new THREE.Mesh(new THREE.BoxGeometry(1.04, 0.1, 0.26), new THREE.MeshStandardMaterial({ color: 0x3f2314 }));
           frame.position.set(wx, 0.48 + h * 0.54, d / 2 + 0.05);
           glass.position.copy(frame.position);
-          group.add(frame, glass);
+          sill.position.set(wx, 0.48 + h * 0.54 - 0.48, d / 2 + 0.08);
+          group.add(frame, glass, sill);
         }
       });
 
@@ -862,8 +911,61 @@
       });
     });
 
+    function isPointBlocked(x, z, radius = 0.42) {
+      if (x < -42 || x > 42 || z < -36 || z > 25.5) return true;
+      for (const box of colliders) {
+        if (x + radius > box.minX && x - radius < box.maxX && z + radius > box.minZ && z - radius < box.maxZ) return true;
+      }
+      return false;
+    }
+
     // =========================================================================
-    // 6. KEBUN 10x10 HD DENGAN TANAMAN BERDAUN & BERBUAH
+    // 6. RUMPUT 3D BERGOYANG TERTIUP ANGIN (INSTANCED MESH)
+    // =========================================================================
+    const GRASS_COUNT = 2600;
+    const grassBladeGeo = new THREE.ConeGeometry(0.08, 0.46, 4);
+    grassBladeGeo.translate(0, 0.23, 0);
+    const grassBladeMat = new THREE.MeshStandardMaterial({ color: 0x56a346, roughness: 0.72, envMapIntensity: 0.4 });
+    const grassInstanced = new THREE.InstancedMesh(grassBladeGeo, grassBladeMat, GRASS_COUNT);
+    grassInstanced.receiveShadow = true;
+
+    const grassData = [];
+    const dummyObj = new THREE.Object3D();
+    const tmpColor = new THREE.Color();
+    let placedGrass = 0;
+    let attempts = 0;
+
+    while (placedGrass < GRASS_COUNT && attempts < GRASS_COUNT * 4) {
+      attempts++;
+      const gx = -40 + Math.random() * 80;
+      const gz = -34 + Math.random() * 59;
+      // Hindari jalan, kebun 10x10, onsen, dan bangunan
+      const onRoad = ROAD_SEGMENTS.some(s => Math.abs(gx - s.x) < s.w * 0.62 && Math.abs(gz - s.z) < s.d * 0.62);
+      const onFarm = gx > -15.2 && gx < -1.2 && gz > 5.5 && gz < 19.5;
+      const onOnsen = Math.hypot(gx - 31, gz - (-24)) < 5.0;
+      if (onRoad || onFarm || onOnsen || isPointBlocked(gx, gz, 0.65)) continue;
+
+      const scaleY = 0.75 + Math.random() * 0.75;
+      const rotY = Math.random() * Math.PI * 2;
+      grassData.push({ x: gx, z: gz, scaleY, rotY, phase: Math.random() * Math.PI * 2 });
+
+      dummyObj.position.set(gx, 0.02, gz);
+      dummyObj.rotation.set(0, rotY, 0);
+      dummyObj.scale.set(1, scaleY, 1);
+      dummyObj.updateMatrix();
+      grassInstanced.setMatrixAt(placedGrass, dummyObj.matrix);
+
+      tmpColor.setHex(placedGrass % 3 === 0 ? 0x65b84c : (placedGrass % 3 === 1 ? 0x458a38 : 0x76c759));
+      grassInstanced.setColorAt(placedGrass, tmpColor);
+      placedGrass++;
+    }
+    grassInstanced.count = placedGrass;
+    grassInstanced.instanceMatrix.needsUpdate = true;
+    if (grassInstanced.instanceColor) grassInstanced.instanceColor.needsUpdate = true;
+    scene.add(grassInstanced);
+
+    // =========================================================================
+    // 7. KEBUN 10x10 HD DENGAN GEOMETRI 3D BERBEDA PER JENIS TANAMAN
     // =========================================================================
     const FARM_ORIGIN = { x: -13.5, z: 7.0 };
     const TILE_SIZE = 1.15;
@@ -876,6 +978,47 @@
     farmFence.position.set(FARM_ORIGIN.x + 4.5 * TILE_SIZE, 0.04, FARM_ORIGIN.z + 4.5 * TILE_SIZE);
     farmFence.receiveShadow = true;
     scene.add(farmFence);
+
+    function buildCropArchetypeParts() {
+      // Lobak (turnip): umbi putih-merah + daun melebar
+      const turnipGroup = new THREE.Group();
+      const tBulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfef2f2, roughness: 0.35 }));
+      tBulb.scale.set(1, 1.15, 1); tBulb.position.y = 0.14; tBulb.castShadow = true;
+      const tTop = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.4 }));
+      tTop.position.y = 0.24;
+      const tLeaves = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.26, 7), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.6 }));
+      tLeaves.position.y = 0.42; tLeaves.castShadow = true;
+      turnipGroup.add(tBulb, tTop, tLeaves);
+
+      // Jagung (corn): batang tinggi + tongkol kuning + daun puncak
+      const cornGroup = new THREE.Group();
+      const cStalk = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 0.78, 8), new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.65 }));
+      cStalk.position.y = 0.39; cStalk.castShadow = true;
+      const cCob = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.08, 0.16, 6, 10) : new THREE.CylinderGeometry(0.08, 0.07, 0.26, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 }));
+      cCob.position.set(0.11, 0.44, 0.05); cCob.rotation.z = -0.35; cCob.castShadow = true;
+      const cTassel = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.26, 6), new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.6 }));
+      cTassel.position.y = 0.84;
+      cornGroup.add(cStalk, cCob, cTassel);
+
+      // Stroberi (berry): semak daun rimbun + buah merah
+      const berryGroup = new THREE.Group();
+      const bBush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 1), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.65 }));
+      bBush.position.y = 0.24; bBush.castShadow = true;
+      const b1 = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.14, 8), new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.3 }));
+      b1.rotation.x = Math.PI; b1.position.set(0.16, 0.22, 0.12);
+      const b2 = b1.clone(); b2.position.set(-0.15, 0.2, 0.14);
+      berryGroup.add(bBush, b1, b2);
+
+      // Gandum (wheat): rumpun tangkai ramping + bulir emas
+      const wheatGroup = new THREE.Group();
+      const wStem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.62, 8), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 }));
+      wStem.position.y = 0.31; wStem.castShadow = true;
+      const wHead = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.07, 0.32, 8), new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.45 }));
+      wHead.position.y = 0.72; wHead.castShadow = true;
+      wheatGroup.add(wStem, wHead);
+
+      return { turnip: turnipGroup, corn: cornGroup, berry: berryGroup, wheat: wheatGroup };
+    }
 
     for (let i = 0; i < 100; i++) {
       const cell = state.farm[i];
@@ -891,18 +1034,16 @@
       scene.add(soilMesh);
 
       const cropGroup = new THREE.Group();
-      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
-      stem.position.y = 0.22;
-      const leafCrown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 1), new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.55 }));
-      leafCrown.position.y = 0.45; leafCrown.castShadow = true;
-      const fruitMesh = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 }));
-      fruitMesh.position.set(0.12, 0.36, 0.1); fruitMesh.visible = false;
-      cropGroup.add(stem, leafCrown, fruitMesh);
+      const sprout = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.25, 6), new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.6 }));
+      sprout.position.y = 0.12;
+      const archetypes = buildCropArchetypeParts();
+      Object.values(archetypes).forEach(g => { g.visible = false; cropGroup.add(g); });
+      cropGroup.add(sprout);
       cropGroup.position.set(wx, 0.15, wz);
       cropGroup.visible = false;
       scene.add(cropGroup);
 
-      farmMeshes.push({ soilMesh, cropGroup, leafCrown, fruitMesh, wx, wz });
+      farmMeshes.push({ soilMesh, cropGroup, sprout, archetypes, wx, wz });
     }
 
     const targetBox = new THREE.Mesh(
@@ -915,19 +1056,32 @@
     function syncFarmVisuals() {
       for (let i = 0; i < 100; i++) {
         const cell = state.farm[i];
-        const { soilMesh, cropGroup, leafCrown, fruitMesh } = farmMeshes[i];
-        if (!cell.tilled) soilMesh.material.color.setHex(0x556b3e);
-        else if (cell.watered) soilMesh.material.color.setHex(0x3b2313);
-        else soilMesh.material.color.setHex(0x7c5333);
+        const { soilMesh, cropGroup, sprout, archetypes } = farmMeshes[i];
+        if (!cell.tilled) {
+          soilMesh.material.color.setHex(0x556b3e);
+          soilMesh.material.roughness = 0.92;
+        } else if (cell.watered) {
+          soilMesh.material.color.setHex(0x3b2313);
+          soilMesh.material.roughness = 0.48;
+        } else {
+          soilMesh.material.color.setHex(0x7c5333);
+          soilMesh.material.roughness = 0.88;
+        }
 
         if (cell.crop) {
           cropGroup.visible = true;
           const meta = ITEMS_META[cell.crop];
           const ratio = Math.min(1, (cell.days + 1) / meta.growDays);
-          cropGroup.scale.setScalar(0.45 + ratio * 0.72);
-          leafCrown.material.color.setHex(ratio >= 1 ? 0x16a34a : 0x4ade80);
-          fruitMesh.visible = cell.days >= meta.growDays;
-          fruitMesh.material.color.setHex(meta.color);
+          const isMature = cell.days >= meta.growDays;
+
+          Object.entries(archetypes).forEach(([key, grp]) => {
+            grp.visible = key === cell.crop && cell.days >= 1;
+            if (grp.visible) {
+              grp.scale.setScalar(isMature ? 1.15 : (0.65 + ratio * 0.35));
+            }
+          });
+          sprout.visible = cell.days < 1;
+          sprout.scale.setScalar(0.65 + ratio * 0.5);
         } else {
           cropGroup.visible = false;
         }
@@ -936,7 +1090,7 @@
     syncFarmVisuals();
 
     // =========================================================================
-    // 7. STASIUN ARTISAN BERKANOPI, ONSEN BERUAP, SUNGAI BERIAK & ALAM HD
+    // 8. STASIUN ARTISAN, ONSEN PANTULAN AIR PANAS, SUNGAI REFLEKTIF & ALAM HD
     // =========================================================================
     function createArtisanStationHD(x, z) {
       const g = new THREE.Group();
@@ -952,7 +1106,7 @@
 
       const hive = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 0.65, 12), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 }));
       hive.position.set(-0.75, 1.05, 0); hive.castShadow = true;
-      const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.36, 12), new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.25 }));
+      const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.36, 12), new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.15, envMapIntensity: 1.3 }));
       jar.position.set(0, 0.93, 0);
       const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.6 }));
       wheel.rotation.z = Math.PI / 2; wheel.position.set(0.75, 1.1, 0);
@@ -980,13 +1134,14 @@
     addStationProp(4.5, 7.0, 0x92400e, 'Papan Misi Warga', 'quests', 1.4, 1.9, 0.45);
     createArtisanStationHD(-11.0, -1.5);
 
-    const onsenPool = new THREE.Mesh(
-      new THREE.CylinderGeometry(4.0, 4.0, 0.3, 32),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.28, roughness: 0.12, metalness: 0.1 })
-    );
-    onsenPool.position.set(31, 0.16, -24);
+    const onsenMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.32,
+      roughness: 0.06, metalness: 0.35, envMapIntensity: 1.85
+    });
+    const onsenPool = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 4.0, 0.3, 32), onsenMat);
+    onsenPool.position.set(31, 0.16, -24); onsenPool.receiveShadow = true;
     const onsenRim = new THREE.Mesh(new THREE.TorusGeometry(4.1, 0.38, 12, 32), new THREE.MeshStandardMaterial({ color: 0x64748b, bumpMap: roadTex.bumpMap, bumpScale: 0.08, roughness: 0.88 }));
-    onsenRim.rotation.x = Math.PI / 2; onsenRim.position.set(31, 0.32, -24);
+    onsenRim.rotation.x = Math.PI / 2; onsenRim.position.set(31, 0.32, -24); onsenRim.castShadow = true;
     scene.add(onsenPool, onsenRim);
     interactables.push({ x: 31, z: -19.2, radius: 2.8, type: 'onsen', label: 'Berendam di Pemandian Air Panas (+Stamina)' });
 
@@ -999,11 +1154,12 @@
       steamParticles.push({ mesh: sp, speed: 0.6 + Math.random() * 0.5 });
     }
 
-    const river = new THREE.Mesh(
-      new THREE.BoxGeometry(160, 0.16, 12),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.14, metalness: 0.22 })
-    );
-    river.position.set(0, 0.05, 32);
+    const riverMat = new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9, roughness: 0.07, metalness: 0.42,
+      envMapIntensity: 1.9, bumpMap: grassTex.bumpMap, bumpScale: 0.015
+    });
+    const river = new THREE.Mesh(new THREE.BoxGeometry(160, 0.16, 12), riverMat);
+    river.position.set(0, 0.05, 32); river.receiveShadow = true;
     scene.add(river);
     colliders.push({ minX: -80, maxX: 80, minZ: 26.2, maxZ: 45, name: 'Sungai Selatan' });
     interactables.push({ x: 0, z: 24.8, radius: 4.2, type: 'fishing_spot', label: 'Dermaga Memancing (Gunakan Pancing)' });
@@ -1018,19 +1174,21 @@
     }
 
     const pier = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.24, 5.2), new THREE.MeshStandardMaterial({ map: woodTex.map, bumpMap: woodTex.bumpMap, bumpScale: 0.07 }));
-    pier.position.set(0, 0.2, 26.8); pier.castShadow = true;
+    pier.position.set(0, 0.2, 26.8); pier.castShadow = true; pier.receiveShadow = true;
     scene.add(pier);
 
     const resourceNodes = [];
     function spawnTree(x, z) {
       const g = new THREE.Group();
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.38, 2.3, 12), new THREE.MeshStandardMaterial({ map: woodTex.map, color: 0x6b4226 }));
-      trunk.position.y = 1.15; trunk.castShadow = true;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 2.35, 12), new THREE.MeshStandardMaterial({ map: woodTex.map, color: 0x6b4226 }));
+      trunk.position.y = 1.175; trunk.castShadow = true;
       const leaves1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45, 1), new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.72 }));
-      leaves1.position.y = 2.8; leaves1.castShadow = true;
-      const leaves2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.08, 1), new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.68 }));
-      leaves2.position.y = 3.95; leaves2.castShadow = true;
-      g.add(trunk, leaves1, leaves2);
+      leaves1.position.y = 2.75; leaves1.castShadow = true;
+      const leavesSide = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), new THREE.MeshStandardMaterial({ color: 0x388e64, roughness: 0.7 }));
+      leavesSide.position.set(0.72, 3.1, 0.35); leavesSide.castShadow = true;
+      const leaves2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.08, 1), new THREE.MeshStandardMaterial({ color: 0x52b788, roughness: 0.65 }));
+      leaves2.position.y = 4.05; leaves2.castShadow = true;
+      g.add(trunk, leaves1, leavesSide, leaves2);
       g.position.set(x, 0, z);
       scene.add(g);
       resourceNodes.push({ type: 'tree', x, z, hp: 3, mesh: g, active: true });
@@ -1039,7 +1197,12 @@
     function spawnRock(x, z, hasOre = false) {
       const mesh = new THREE.Mesh(
         new THREE.DodecahedronGeometry(0.9, 1),
-        new THREE.MeshStandardMaterial({ bumpMap: roadTex.bumpMap, bumpScale: 0.1, color: hasOre ? 0x94a3b8 : 0x64748b, roughness: 0.85 })
+        new THREE.MeshStandardMaterial({
+          bumpMap: roadTex.bumpMap, bumpScale: 0.1,
+          color: hasOre ? 0x94a3b8 : 0x64748b,
+          roughness: hasOre ? 0.35 : 0.85, metalness: hasOre ? 0.65 : 0.05,
+          envMapIntensity: hasOre ? 1.5 : 0.4
+        })
       );
       mesh.position.set(x, 0.62, z); mesh.castShadow = true;
       scene.add(mesh);
@@ -1048,14 +1211,6 @@
 
     [[-36, -6], [-37, -12], [-36, -18], [-37, 6], [-36, 12], [-37, 18]].forEach(([x, z]) => spawnTree(x, z));
     [[-36, -24], [-31, -26], [-26, -28], [-37, -29], [-28, -24]].forEach(([x, z], idx) => spawnRock(x, z, idx % 2 === 0));
-
-    function isPointBlocked(x, z, radius = 0.42) {
-      if (x < -42 || x > 42 || z < -36 || z > 25.5) return true;
-      for (const box of colliders) {
-        if (x + radius > box.minX && x - radius < box.maxX && z + radius > box.minZ && z - radius < box.maxZ) return true;
-      }
-      return false;
-    }
 
     const flowerColors = [0xf43f5e, 0xfacc15, 0xa855f7, 0x38bdf8];
     for (let i = 0; i < 36; i++) {
@@ -1084,7 +1239,7 @@
     });
 
     // =========================================================================
-    // 8. KARAKTER ORANG HD, HEWAN TERNAK 3D, PIKO HD & 15 NPC PATROLI JALAN
+    // 9. KARAKTER ORANG HD, ALAT 3D ULTRA HD (REFLEKTIF), PARTIKEL & 15 NPC
     // =========================================================================
     function createDetailedHumanRig(opts) {
       const { shirtColor, pantsColor, hairColor, hatColor = null, skinColor = 0xfad3b8 } = opts;
@@ -1157,6 +1312,124 @@
       return { root, legL, legR, armL, armR, headGroup };
     }
 
+    function createUltraHDToolRig() {
+      const mount = new THREE.Group();
+      mount.position.set(0, -0.52, 0.05);
+
+      const handleMat = new THREE.MeshStandardMaterial({ map: woodTex.map, color: 0x8d5524, roughness: 0.65 });
+      const getTierMetalMat = lvl => {
+        if (lvl >= 3) return new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.35, metalness: 0.92, roughness: 0.12, envMapIntensity: 2.2 });
+        if (lvl === 2) return new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.16, envMapIntensity: 2.0 });
+        return new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.85, roughness: 0.22, envMapIntensity: 1.8 });
+      };
+
+      const hoeGroup = new THREE.Group();
+      const hoeShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 1.05, 10), handleMat);
+      hoeShaft.position.set(0, -0.18, 0.28); hoeShaft.rotation.x = Math.PI * 0.35; hoeShaft.castShadow = true;
+      const hoeBlade = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.035, 0.14), getTierMetalMat(state.toolLevels.hoe));
+      hoeBlade.position.set(0, -0.44, 0.72); hoeBlade.rotation.x = Math.PI * 0.2; hoeBlade.castShadow = true;
+      hoeGroup.add(hoeShaft, hoeBlade);
+
+      const waterGroup = new THREE.Group();
+      const canBody = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.18, 0.28, 14), new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.75, roughness: 0.18, envMapIntensity: 1.8 }));
+      canBody.position.set(0, -0.12, 0.16); canBody.castShadow = true;
+      const canSpout = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.055, 0.34, 10), new THREE.MeshStandardMaterial({ color: 0x7dd3fc, metalness: 0.8, roughness: 0.15, envMapIntensity: 1.8 }));
+      canSpout.position.set(0, -0.05, 0.38); canSpout.rotation.x = Math.PI * 0.38;
+      const canHandle = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.022, 8, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.65, roughness: 0.25 }));
+      canHandle.position.set(0, 0.02, 0.16);
+      waterGroup.add(canBody, canSpout, canHandle);
+
+      const axeGroup = new THREE.Group();
+      const axeShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 1.0, 10), handleMat);
+      axeShaft.position.set(0, -0.16, 0.26); axeShaft.rotation.x = Math.PI * 0.35; axeShaft.castShadow = true;
+      const axeHead = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.24, 0.22), getTierMetalMat(state.toolLevels.axe));
+      axeHead.position.set(0, -0.42, 0.68); axeHead.castShadow = true;
+      axeGroup.add(axeShaft, axeHead);
+
+      const pickGroup = new THREE.Group();
+      const pickShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 1.0, 10), handleMat);
+      pickShaft.position.set(0, -0.16, 0.26); pickShaft.rotation.x = Math.PI * 0.35; pickShaft.castShadow = true;
+      const pickHead = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.038, 8, 16, Math.PI * 0.85), getTierMetalMat(state.toolLevels.pickaxe));
+      pickHead.position.set(0, -0.42, 0.68); pickHead.rotation.set(Math.PI * 0.5, Math.PI * 0.5, -Math.PI * 0.42); pickHead.castShadow = true;
+      pickGroup.add(pickShaft, pickHead);
+
+      const rodGroup = new THREE.Group();
+      const rodPole = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.034, 1.45, 10), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.4 }));
+      rodPole.position.set(0, 0.14, 0.55); rodPole.rotation.x = Math.PI * 0.22; rodPole.castShadow = true;
+      const reel = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.05, 10), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15, envMapIntensity: 2.0 }));
+      reel.rotation.z = Math.PI / 2; reel.position.set(0, -0.06, 0.15);
+      rodGroup.add(rodPole, reel);
+
+      const sickleGroup = new THREE.Group();
+      const sickleHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.45, 10), handleMat);
+      sickleHandle.position.set(0, -0.06, 0.14); sickleHandle.rotation.x = Math.PI * 0.3;
+      const sickleBlade = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.025, 8, 16, Math.PI * 1.1), getTierMetalMat(2));
+      sickleBlade.position.set(0, -0.14, 0.36); sickleBlade.rotation.x = Math.PI / 2;
+      sickleGroup.add(sickleHandle, sickleBlade);
+
+      const seedPouchMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.75 });
+      const seedGroup = new THREE.Group();
+      const pouch = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.24, 12), seedPouchMat);
+      pouch.position.set(0, -0.1, 0.14); pouch.castShadow = true;
+      seedGroup.add(pouch);
+
+      mount.add(hoeGroup, waterGroup, axeGroup, pickGroup, rodGroup, sickleGroup, seedGroup);
+
+      const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -1, 2.5)]);
+      const fishingLine = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xffffff }));
+      fishingLine.visible = false;
+      scene.add(fishingLine);
+
+      const bobberGroup = new THREE.Group();
+      const bobberTop = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.2, envMapIntensity: 1.4 }));
+      bobberTop.position.y = 0.07;
+      const bobberBot = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2, envMapIntensity: 1.4 }));
+      bobberBot.position.y = -0.05;
+      bobberGroup.add(bobberTop, bobberBot);
+      bobberGroup.visible = false;
+      scene.add(bobberGroup);
+
+      function syncToolModel(toolId) {
+        hoeGroup.visible = toolId === 'hoe';
+        waterGroup.visible = toolId === 'water';
+        axeGroup.visible = toolId === 'axe';
+        pickGroup.visible = toolId === 'pickaxe';
+        rodGroup.visible = toolId === 'rod';
+        sickleGroup.visible = toolId === 'sickle';
+        seedGroup.visible = toolId.startsWith('seed_');
+
+        if (toolId === 'hoe') hoeBlade.material = getTierMetalMat(state.toolLevels.hoe);
+        if (toolId === 'axe') axeHead.material = getTierMetalMat(state.toolLevels.axe);
+        if (toolId === 'pickaxe') pickHead.material = getTierMetalMat(state.toolLevels.pickaxe);
+        if (toolId.startsWith('seed_') && ITEMS_META[toolId]) {
+          seedPouchMat.color.setHex(ITEMS_META[toolId].color);
+        }
+      }
+
+      return { mount, syncToolModel, fishingLine, bobberGroup };
+    }
+
+    const swingParticles = [];
+    const particleGeo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
+
+    function spawnToolParticles(x, y, z, colorHex, count = 10, spreadSpeed = 3.2) {
+      for (let i = 0; i < count; i++) {
+        const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.35, envMapIntensity: 1.3 });
+        const mesh = new THREE.Mesh(particleGeo, mat);
+        mesh.position.set(x + (Math.random() - 0.5) * 0.4, y, z + (Math.random() - 0.5) * 0.4);
+        const angle = Math.random() * Math.PI * 2;
+        const spd = 0.8 + Math.random() * spreadSpeed;
+        scene.add(mesh);
+        swingParticles.push({
+          mesh, mat,
+          vx: Math.cos(angle) * spd,
+          vy: 2.2 + Math.random() * 3.2,
+          vz: Math.sin(angle) * spd,
+          life: 0.45 + Math.random() * 0.25
+        });
+      }
+    }
+
     function animateHumanWalk(rig, phase, moving) {
       if (moving) {
         rig.legL.rotation.x = Math.sin(phase) * 0.65;
@@ -1183,9 +1456,27 @@
     }
 
     const playerRig = createDetailedHumanRig({ shirtColor: 0x2563eb, pantsColor: 0x1e293b, hairColor: 0x2b1b10, hatColor: 0xeab308 });
+    const toolRig = createUltraHDToolRig();
+    playerRig.armR.add(toolRig.mount);
+    toolRig.syncToolModel(state.selectedTool);
+
     const safeStart = resolveUnstuckPosition(state.playerPos.x, state.playerPos.z);
     playerRig.root.position.set(safeStart.x, 0, safeStart.z);
     scene.add(playerRig.root);
+
+    let toolAnim = { active: false, type: 'swing', timer: 0, duration: 0.42, impactDone: false };
+
+    function startToolSwingAnimation(toolId, impactCallback) {
+      toolRig.syncToolModel(toolId);
+      toolAnim = {
+        active: true,
+        type: toolId === 'water' ? 'pour' : (toolId === 'rod' ? 'cast' : 'swing'),
+        timer: 0,
+        duration: toolId === 'rod' ? 0.85 : 0.42,
+        impactDone: false,
+        onImpact: impactCallback || null
+      };
+    }
 
     const petGroup = new THREE.Group();
     const petBody = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.62, 12), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.65 }));
@@ -1247,7 +1538,7 @@
     });
 
     // =========================================================================
-    // 9. NAVIGASI RUTE GPS
+    // 10. NAVIGASI RUTE GPS
     // =========================================================================
     let activeNavTarget = null;
 
@@ -1273,7 +1564,7 @@
     }
 
     // =========================================================================
-    // 10. KONTROL GERAK & TAP/KLIK LANGSUNG DI SEMUA PERANGKAT
+    // 11. KONTROL GERAK & TAP/KLIK LANGSUNG DI SEMUA PERANGKAT
     // =========================================================================
     const keys = {};
     window.addEventListener('keydown', e => {
@@ -1333,7 +1624,7 @@
     function canMoveTo(nx, nz) { return !isPointBlocked(nx, nz, 0.38); }
 
     // =========================================================================
-    // 11. INTERAKSI & AKSI ALAT
+    // 12. INTERAKSI & AKSI ALAT DENGAN ANIMASI AYUN ULTRA HD
     // =========================================================================
     let nearestInteractable = null;
     let hoveredFarmIdx = -1;
@@ -1359,76 +1650,132 @@
     }
 
     function triggerToolAction() {
+      if (toolAnim.active) return;
       const tool = state.selectedTool;
-      const px = playerRig.root.position.x + Math.sin(playerRig.root.rotation.y) * 1.1;
-      const pz = playerRig.root.position.z + Math.cos(playerRig.root.rotation.y) * 1.1;
+      const px = playerRig.root.position.x + Math.sin(playerRig.root.rotation.y) * 1.15;
+      const pz = playerRig.root.position.z + Math.cos(playerRig.root.rotation.y) * 1.15;
 
       if (hoveredFarmIdx >= 0) {
         const cell = state.farm[hoveredFarmIdx];
+        const fx = farmMeshes[hoveredFarmIdx].wx;
+        const fz = farmMeshes[hoveredFarmIdx].wz;
+
         if (tool === 'hoe') {
           if (!useStamina(2)) return;
-          cell.tilled = true; showToast('⛏️ Tanah dicangkul siap tanam.');
-        } else if (tool === 'water') {
+          startToolSwingAnimation(tool, () => {
+            cell.tilled = true;
+            spawnToolParticles(fx, 0.25, fz, 0x7c5333, 12, 3.0);
+            syncFarmVisuals(); updateHUD();
+            showToast('⛏️ Tanah dicangkul siap tanam.');
+          });
+          return;
+        }
+        if (tool === 'water') {
           if (!cell.tilled) return showToast('Cangkul tanah terlebih dahulu!');
           if (!useStamina(2)) return;
-          cell.watered = true; showToast('💧 Tanah disiram.');
-        } else if (tool.startsWith('seed_')) {
+          startToolSwingAnimation(tool, () => {
+            cell.watered = true;
+            spawnToolParticles(fx, 0.55, fz, 0x38bdf8, 14, 2.4);
+            syncFarmVisuals(); updateHUD();
+            showToast('💧 Tanah disiram.');
+          });
+          return;
+        }
+        if (tool.startsWith('seed_')) {
           if (!cell.tilled) return showToast('Cangkul tanah dulu sebelum menanam!');
           if (cell.crop) return showToast('Petak ini sudah ditanami.');
           if (!consumeItem(tool, 1)) return showToast('Benih habis! Beli di Toko Benih.');
-          cell.crop = ITEMS_META[tool].crop; cell.days = 0;
-          showToast(`🌱 Menanam ${ITEMS_META[cell.crop].name}!`);
-        } else if (tool === 'sickle') {
+          startToolSwingAnimation(tool, () => {
+            cell.crop = ITEMS_META[tool].crop; cell.days = 0;
+            spawnToolParticles(fx, 0.3, fz, ITEMS_META[tool].color, 8, 2.2);
+            syncFarmVisuals(); updateHUD();
+            showToast(`🌱 Menanam ${ITEMS_META[cell.crop].name}!`);
+          });
+          return;
+        }
+        if (tool === 'sickle') {
           if (!cell.crop) return showToast('Tidak ada tanaman di petak ini.');
           const meta = ITEMS_META[cell.crop];
           if (cell.days < meta.growDays) return showToast(`Belum siap panen (${cell.days}/${meta.growDays} hari).`);
-          addItem(cell.crop, 1); advanceQuest('q1', 1);
-          showToast(`🧺 Memanen 1x ${meta.name}!`);
-          cell.crop = null; cell.days = 0; cell.watered = false;
+          startToolSwingAnimation(tool, () => {
+            addItem(cell.crop, 1); advanceQuest('q1', 1);
+            spawnToolParticles(fx, 0.45, fz, 0x22c55e, 12, 3.2);
+            cell.crop = null; cell.days = 0; cell.watered = false;
+            syncFarmVisuals(); updateHUD();
+            showToast(`🧺 Memanen 1x ${meta.name}!`);
+          });
+          return;
         }
-        syncFarmVisuals(); updateHUD();
-        return;
       }
 
       if (tool === 'axe') {
-        const tree = resourceNodes.find(n => n.active && n.type === 'tree' && Math.hypot(n.x - px, n.z - pz) < 2.3);
+        const tree = resourceNodes.find(n => n.active && n.type === 'tree' && Math.hypot(n.x - px, n.z - pz) < 2.4);
         if (!tree) return showToast('Dekati pohon di hutan barat untuk menebang.');
         const dmg = state.toolLevels.axe;
         if (!useStamina(Math.max(2, 5 - dmg))) return;
-        tree.hp -= dmg;
-        if (tree.hp <= 0) {
-          tree.active = false; tree.mesh.visible = false;
-          const gain = 2 + dmg; addItem('wood', gain); advanceQuest('q2', gain);
-          showToast(`🪓 Pohon tumbang! +${gain} Kayu`);
-        } else { showToast(`🪓 Menebang pohon... (Sisa: ${tree.hp})`); }
-        updateHUD(); return;
+        playerRig.root.rotation.y = Math.atan2(tree.x - playerRig.root.position.x, tree.z - playerRig.root.position.z);
+        startToolSwingAnimation(tool, () => {
+          tree.hp -= dmg;
+          spawnToolParticles(tree.x, 1.35, tree.z, 0x8d5524, 14, 3.8);
+          if (tree.hp <= 0) {
+            tree.active = false; tree.mesh.visible = false;
+            const gain = 2 + dmg; addItem('wood', gain); advanceQuest('q2', gain);
+            spawnToolParticles(tree.x, 1.8, tree.z, 0x40916c, 16, 4.2);
+            showToast(`🪓 Pohon tumbang! +${gain} Kayu`);
+          } else {
+            showToast(`🪓 Menebang pohon... (Sisa: ${tree.hp})`);
+          }
+          updateHUD();
+        });
+        return;
       }
 
       if (tool === 'pickaxe') {
-        const rock = resourceNodes.find(n => n.active && n.type === 'rock' && Math.hypot(n.x - px, n.z - pz) < 2.3);
+        const rock = resourceNodes.find(n => n.active && n.type === 'rock' && Math.hypot(n.x - px, n.z - pz) < 2.4);
         if (!rock) return showToast('Dekati batu tambang di barat laut.');
         const dmg = state.toolLevels.pickaxe;
         if (!useStamina(Math.max(2, 5 - dmg))) return;
-        rock.hp -= dmg;
-        if (rock.hp <= 0) {
-          rock.active = false; rock.mesh.visible = false;
-          addItem('stone', 3); advanceQuest('q2', 3);
-          if (rock.hasOre) addItem('ore', 1 + Math.floor(dmg / 2));
-          showToast(`🔨 Batu pecah! +3 Batu${rock.hasOre ? ' & Bijih Besi!' : '!'}`);
-        } else { showToast(`🔨 Menambang batu... (Sisa: ${rock.hp})`); }
-        updateHUD(); return;
+        playerRig.root.rotation.y = Math.atan2(rock.x - playerRig.root.position.x, rock.z - playerRig.root.position.z);
+        startToolSwingAnimation(tool, () => {
+          rock.hp -= dmg;
+          spawnToolParticles(rock.x, 0.85, rock.z, rock.hasOre ? 0x38bdf8 : 0x94a3b8, 14, 3.6);
+          if (rock.hp <= 0) {
+            rock.active = false; rock.mesh.visible = false;
+            addItem('stone', 3); advanceQuest('q2', 3);
+            if (rock.hasOre) addItem('ore', 1 + Math.floor(dmg / 2));
+            showToast(`🔨 Batu pecah! +3 Batu${rock.hasOre ? ' & Bijih Besi!' : '!'}`);
+          } else {
+            showToast(`🔨 Menambang batu... (Sisa: ${rock.hp})`);
+          }
+          updateHUD();
+        });
+        return;
       }
 
       if (tool === 'rod') {
         if (playerRig.root.position.z < 22.0) return showToast('🎣 Pergi ke dermaga sungai di selatan untuk memancing.');
         if (!useStamina(4)) return;
-        const bonus = state.toolLevels.rod * 0.12;
-        if (Math.random() < 0.72 + bonus) {
-          addItem('fish', 1); advanceQuest('q3', 1);
-          showToast('🎣 Berhasil menangkap 1x Ikan Sungai!');
-        } else { showToast('🌊 Ikan lepas! Coba lagi.'); }
-        updateHUD();
+        playerRig.root.rotation.y = 0;
+        startToolSwingAnimation(tool, () => {
+          const splashX = playerRig.root.position.x;
+          const splashZ = Math.max(27.2, playerRig.root.position.z + 2.8);
+          spawnToolParticles(splashX, 0.2, splashZ, 0xe0f2fe, 14, 2.8);
+          const bonus = state.toolLevels.rod * 0.12;
+          if (Math.random() < 0.72 + bonus) {
+            addItem('fish', 1); advanceQuest('q3', 1);
+            showToast('🎣 Berhasil menangkap 1x Ikan Sungai!');
+          } else {
+            showToast('🌊 Ikan lepas! Coba lagi.');
+          }
+          updateHUD();
+        });
+        return;
       }
+
+      startToolSwingAnimation(tool, () => {
+        if (tool === 'hoe') spawnToolParticles(px, 0.2, pz, 0x7c5333, 6, 2.0);
+        if (tool === 'water') spawnToolParticles(px, 0.55, pz, 0x38bdf8, 8, 2.0);
+      });
     }
 
     function interactWithNPC(npcName) {
@@ -1467,7 +1814,7 @@
     }
 
     // =========================================================================
-    // 12. PERGANTIAN HARI & CUACA
+    // 13. PERGANTIAN HARI & CUACA
     // =========================================================================
     function sleepNextDay() {
       state.day += 1;
@@ -1504,7 +1851,7 @@
     }
 
     // =========================================================================
-    // 13. MODAL UI
+    // 14. MODAL UI
     // =========================================================================
     function getActiveFestival() { return FESTIVALS.find(f => f.season === state.season && f.day === state.day) || null; }
 
@@ -1618,6 +1965,7 @@
       const lvl = state.toolLevels[key], costGold = lvl * 300, costOre = lvl * 2;
       if (lvl >= 3 || state.gold < costGold || !consumeItem('ore', costOre)) return;
       state.gold -= costGold; state.toolLevels[key] = lvl + 1;
+      toolRig.syncToolModel(state.selectedTool);
       buildToolbar(); updateHUD(); openModal('blacksmith'); showToast(`⚒️ Upgrade ke Level ${lvl + 1}!`);
     }
     function careAnimal(group, idx) {
@@ -1639,7 +1987,7 @@
     function claimQuest(id) { const q = state.quests.find(x => x.id === id); if (!q || q.claimed || q.progress < q.target) return; q.claimed = true; state.gold += q.reward; showToast(`🏆 +${q.reward} G!`); updateHUD(); openModal('quests'); }
 
     // =========================================================================
-    // 14. MINIMAP HD & RUTE GPS
+    // 15. MINIMAP HD & RUTE GPS
     // =========================================================================
     const minimapCanvas = document.getElementById('minimapCanvas');
 
@@ -1698,7 +2046,7 @@
     }
 
     // =========================================================================
-    // 15. HUD & LOOP ANIMASI UTAMA
+    // 16. HUD & LOOP ANIMASI UTAMA
     // =========================================================================
     function buildToolbar() {
       const tb = document.getElementById('toolbar');
@@ -1711,7 +2059,11 @@
         </button>`;
       }).join('');
     }
-    function selectTool(id) { state.selectedTool = id; buildToolbar(); }
+    function selectTool(id) {
+      state.selectedTool = id;
+      toolRig.syncToolModel(id);
+      buildToolbar();
+    }
 
     function getCurrentZoneName(x, z) {
       if (z > 21.5) return 'Dermaga Sungai';
@@ -1755,14 +2107,42 @@
 
       const hour = (state.timeMinutes / 60) % 24;
       const isNight = hour >= 19 || hour < 5;
+      const isDuskOrDawn = (hour >= 17 && hour < 19) || (hour >= 5 && hour < 7);
       const sunFactor = Math.max(0.18, Math.sin(((hour - 5) / 14) * Math.PI));
-      sunLight.intensity = isNight ? 0.25 : 0.4 + sunFactor * 1.15;
-      hemiLight.intensity = isNight ? 0.34 : 0.8;
-      scene.background.setHex(isNight ? 0x0f172a : (state.weather === 'Hujan' ? 0x64748b : 0x8ecae6));
+
+      sunLight.intensity = isNight ? 0.25 : 0.45 + sunFactor * 1.25;
+      sunLight.color.setHex(isNight ? 0x60a5fa : (isDuskOrDawn ? 0xfdba74 : 0xfff5db));
+      hemiLight.intensity = isNight ? 0.34 : 0.85;
+      hemiLight.color.setHex(isNight ? 0x3b82f6 : (isDuskOrDawn ? 0xfed7aa : 0xdff4ff));
+
+      const skyHex = isNight
+        ? 0x0f172a
+        : (state.weather === 'Hujan' ? 0x64748b : (isDuskOrDawn ? 0xfb923c : 0x8ecae6));
+      scene.background.setHex(skyHex);
       scene.fog.color.copy(scene.background);
 
-      streetLamps.forEach(l => { l.ptLight.intensity = isNight ? 1.7 : 0; l.bulbMat.emissiveIntensity = isNight ? 1.35 : 0.2; });
-      buildingWindows.forEach(w => { w.emissiveIntensity = isNight ? 1.05 : 0.15; });
+      const envReflectStrength = isNight ? 0.45 : (state.weather === 'Hujan' ? 1.1 : 1.9);
+      riverMat.envMapIntensity = envReflectStrength;
+      onsenMat.envMapIntensity = envReflectStrength;
+
+      streetLamps.forEach(l => { l.ptLight.intensity = isNight ? 1.85 : 0; l.bulbMat.emissiveIntensity = isNight ? 1.45 : 0.2; });
+      buildingWindows.forEach(w => { w.emissiveIntensity = isNight ? 1.1 : 0.15; });
+
+      // Animasi rumput 3D bergoyang tertiup angin di sekitar pemain
+      const windTime = now * 0.0024;
+      const windGust = state.weather === 'Hujan' ? 0.32 : 0.16;
+      const pxNow = playerRig.root.position.x, pzNow = playerRig.root.position.z;
+      for (let i = 0; i < placedGrass; i++) {
+        const gd = grassData[i];
+        if (Math.abs(gd.x - pxNow) > 36 || Math.abs(gd.z - pzNow) > 32) continue;
+        const sway = Math.sin(windTime + gd.x * 0.35 + gd.z * 0.28 + gd.phase) * windGust;
+        dummyObj.position.set(gd.x, 0.02, gd.z);
+        dummyObj.rotation.set(sway, gd.rotY, sway * 0.65);
+        dummyObj.scale.set(1, gd.scaleY, 1);
+        dummyObj.updateMatrix();
+        grassInstanced.setMatrixAt(i, dummyObj.matrix);
+      }
+      grassInstanced.instanceMatrix.needsUpdate = true;
 
       rainSystem.visible = state.weather === 'Hujan';
       if (rainSystem.visible) {
@@ -1798,6 +2178,24 @@
         if (sp.mesh.position.y > 3.8) sp.mesh.position.y = 0.7;
       });
 
+      for (let i = swingParticles.length - 1; i >= 0; i--) {
+        const p = swingParticles[i];
+        p.life -= dt;
+        if (p.life <= 0) {
+          scene.remove(p.mesh);
+          p.mat.dispose();
+          swingParticles.splice(i, 1);
+        } else {
+          p.vy -= 11.5 * dt;
+          p.mesh.position.x += p.vx * dt;
+          p.mesh.position.y = Math.max(0.06, p.mesh.position.y + p.vy * dt);
+          p.mesh.position.z += p.vz * dt;
+          p.mesh.rotation.x += dt * 9;
+          p.mesh.rotation.y += dt * 9;
+          p.mesh.scale.setScalar(Math.max(0.1, p.life * 1.6));
+        }
+      }
+
       if (isPointBlocked(playerRig.root.position.x, playerRig.root.position.z, 0.34)) {
         const fixed = resolveUnstuckPosition(playerRig.root.position.x, playerRig.root.position.z);
         playerRig.root.position.set(fixed.x, 0, fixed.z);
@@ -1821,6 +2219,75 @@
         playerRig.root.rotation.y = Math.atan2(mx, mz);
       }
       animateHumanWalk(playerRig, now * 0.013, isMoving);
+
+      sunLight.position.set(
+        playerRig.root.position.x + sunOffset.x,
+        sunOffset.y,
+        playerRig.root.position.z + sunOffset.z
+      );
+      sunLight.target.position.set(playerRig.root.position.x, 0, playerRig.root.position.z);
+      sunLight.target.updateMatrixWorld();
+
+      if (toolAnim.active) {
+        toolAnim.timer += dt;
+        const p = Math.min(1, toolAnim.timer / toolAnim.duration);
+
+        if (toolAnim.type === 'swing') {
+          if (p < 0.42) {
+            const upT = p / 0.42;
+            playerRig.armR.rotation.x = -0.35 - upT * 1.85;
+            playerRig.headGroup.rotation.x = -upT * 0.14;
+          } else {
+            const downT = (p - 0.42) / 0.58;
+            const swingCurve = Math.sin(downT * Math.PI * 0.72);
+            playerRig.armR.rotation.x = -2.2 + swingCurve * 3.05;
+            playerRig.headGroup.rotation.x = -0.14 + swingCurve * 0.28;
+            if (downT >= 0.45 && !toolAnim.impactDone) {
+              toolAnim.impactDone = true;
+              if (toolAnim.onImpact) toolAnim.onImpact();
+            }
+          }
+        } else if (toolAnim.type === 'pour') {
+          const pourCurve = Math.sin(p * Math.PI);
+          playerRig.armR.rotation.x = -0.75 - pourCurve * 0.35;
+          toolRig.mount.rotation.x = pourCurve * 0.65;
+          if (p >= 0.35 && !toolAnim.impactDone) {
+            toolAnim.impactDone = true;
+            if (toolAnim.onImpact) toolAnim.onImpact();
+          }
+        } else if (toolAnim.type === 'cast') {
+          const castCurve = Math.sin(p * Math.PI);
+          playerRig.armR.rotation.x = -1.45 + castCurve * 1.1;
+          const tipX = playerRig.root.position.x + Math.sin(playerRig.root.rotation.y) * 1.15;
+          const tipY = 1.65;
+          const tipZ = playerRig.root.position.z + Math.cos(playerRig.root.rotation.y) * 1.15;
+          const bobX = playerRig.root.position.x + Math.sin(playerRig.root.rotation.y) * 3.1;
+          const bobZ = Math.max(27.4, playerRig.root.position.z + Math.cos(playerRig.root.rotation.y) * 3.1);
+          const bobY = 0.16 + Math.sin(p * Math.PI) * 0.65;
+
+          toolRig.fishingLine.visible = true;
+          toolRig.fishingLine.geometry.setFromPoints([
+            new THREE.Vector3(tipX, tipY, tipZ),
+            new THREE.Vector3(bobX, bobY, bobZ)
+          ]);
+          toolRig.bobberGroup.visible = true;
+          toolRig.bobberGroup.position.set(bobX, bobY, bobZ);
+          toolRig.bobberGroup.rotation.z = Math.sin(now * 0.015) * 0.25;
+
+          if (p >= 0.45 && !toolAnim.impactDone) {
+            toolAnim.impactDone = true;
+            if (toolAnim.onImpact) toolAnim.onImpact();
+          }
+        }
+
+        if (p >= 1) {
+          toolAnim.active = false;
+          toolRig.mount.rotation.x = 0;
+          toolRig.fishingLine.visible = false;
+          toolRig.bobberGroup.visible = false;
+          playerRig.headGroup.rotation.x = 0;
+        }
+      }
 
       npcEntities.forEach(n => {
         const distToPlayer = Math.hypot(n.rig.root.position.x - playerRig.root.position.x, n.rig.root.position.z - playerRig.root.position.z);
