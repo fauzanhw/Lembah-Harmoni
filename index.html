@@ -172,7 +172,7 @@
       z-index: 50; padding: 14px;
     }
     #modalBox {
-      width: 100%; max-width: 640px; max-height: 86vh;
+      width: 100%; max-width: 660px; max-height: 86vh;
       background: #0f172a; border: 1px solid rgba(255, 255, 255, 0.18);
       border-radius: 18px; padding: 16px; overflow-y: auto;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
@@ -187,7 +187,7 @@
       color: #fecaca; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-weight: 700;
     }
     .grid-cards {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 10px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(192px, 1fr)); gap: 10px;
     }
     .card {
       background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255, 255, 255, 0.12);
@@ -198,7 +198,25 @@
       padding: 6px 8px; font-weight: 700; cursor: pointer; font-size: 12px;
     }
     .card button.btn-nav { background: #0ea5e9; color: #f0f9ff; }
+    .card button.btn-gift { background: #ec4899; color: #fdf2f8; }
+    .card button.btn-warn { background: #f59e0b; color: #1c1917; }
     .card button:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; }
+    .heart-row { font-size: 13px; letter-spacing: 1px; }
+    .tier-tag {
+      display: inline-block; font-size: 10.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(236, 72, 153, 0.2); color: #f9a8d4; width: fit-content;
+    }
+    .dialogue-box {
+      background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(253, 224, 71, 0.28);
+      border-radius: 12px; padding: 12px; margin-bottom: 12px;
+      display: flex; flex-direction: column; gap: 6px; font-size: 13px;
+    }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn-row button { flex: 1 1 auto; }
+    .split-storage {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
     #fullMapCanvas {
       width: 100%; max-width: 560px; aspect-ratio: 1 / 1;
       display: block; margin: 0 auto; border-radius: 12px;
@@ -230,13 +248,13 @@
       .toolbar { padding: 4px 6px; gap: 4px; border-radius: 12px; }
       .tool-btn { padding: 5px 7px; min-width: 52px; font-size: 10.5px; border-radius: 9px; }
       .tool-lvl { font-size: 9px; }
+      .split-storage { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
 
-  <!-- HUD Atas -->
   <div id="hudTop">
     <div class="panel" id="statusPanel">
       <div class="status-row">
@@ -256,7 +274,7 @@
         <button class="mini-btn" onclick="openModal('bag')">🎒 Tas</button>
         <button class="mini-btn" onclick="openModal('quests')">📜 Misi</button>
         <button class="mini-btn" onclick="openModal('calendar')">🗓️ Kalender</button>
-        <button class="mini-btn" onclick="openModal('npcs')">👥 Warga</button>
+        <button class="mini-btn" onclick="openModal('npcs')">❤️ Warga</button>
         <button class="mini-btn nav-menu-btn" onclick="openModal('fullmap')">🗺️ Peta</button>
         <button class="mini-btn nav-menu-btn" onclick="saveGame(true)">💾 Simpan</button>
       </div>
@@ -271,20 +289,17 @@
 
   <div id="toastWrap"></div>
 
-  <!-- Joystick & Tombol Aksi di Semua Perangkat -->
   <div id="joystickZone"><div id="joystickKnob"></div></div>
   <div id="mobileActions">
     <button class="act-btn primary-action" id="btnInteract" onclick="triggerInteract()">AKSI<br>[E]</button>
     <button class="act-btn" id="btnUseTool" onclick="triggerToolAction()">ALAT<br>[SPC]</button>
   </div>
 
-  <!-- Toolbar Bawah -->
   <div id="hudBottom">
     <div id="contextPrompt">Tekan [E] untuk berinteraksi</div>
     <div class="toolbar" id="toolbar"></div>
   </div>
 
-  <!-- Modal -->
   <div id="modalOverlay" onclick="if(event.target===this) closeModal()">
     <div id="modalBox">
       <div class="modal-header">
@@ -297,9 +312,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
-    // =========================================================================
-    // 1. KONFIGURASI & MIGRASI SAVE DATA OTOMATIS
-    // =========================================================================
     const SAVE_KEY = 'lembah_harmoni_3d_save_v7';
     const LEGACY_KEYS = [
       'lembah_harmoni_3d_save_v6',
@@ -341,8 +353,18 @@
       honey: { name: 'Madu Artisan', cat: 'artisan', sell: 210 },
       jam: { name: 'Selai Stroberi', cat: 'artisan', sell: 340 },
       flour: { name: 'Tepung Halus', cat: 'artisan', sell: 180 },
-      stew: { name: 'Sup Hangat Panen', cat: 'food', sell: 260, stamina: 65 }
+      stew: { name: 'Sup Hangat Panen', cat: 'food', sell: 260, stamina: 65 },
+      omelet: { name: 'Omelet Susu Gurih', cat: 'food', sell: 290, stamina: 75 },
+      berry_pie: { name: 'Pai Stroberi Hangat', cat: 'food', sell: 460, stamina: 95 },
+      grilled_fish: { name: 'Ikan Bakar Herba', cat: 'food', sell: 240, stamina: 60 }
     };
+
+    const COOKING_RECIPES = [
+      { id: 'stew', name: '🍲 Sup Hangat Panen', req: { turnip: 1, corn: 1 }, stamina: 65, desc: '1 Lobak + 1 Jagung' },
+      { id: 'omelet', name: '🍳 Omelet Susu Gurih', req: { egg: 1, milk: 1 }, stamina: 75, desc: '1 Telur + 1 Susu' },
+      { id: 'berry_pie', name: '🥧 Pai Stroberi Hangat', req: { berry: 1, flour: 1 }, stamina: 95, desc: '1 Stroberi + 1 Tepung' },
+      { id: 'grilled_fish', name: '🐟 Ikan Bakar Herba', req: { fish: 1, herb: 1 }, stamina: 60, desc: '1 Ikan + 1 Herba' }
+    ];
 
     const TOOLS_LIST = [
       { id: 'hoe', name: 'Cangkul', icon: '⛏️' },
@@ -375,21 +397,21 @@
     ];
 
     const NPC_ROSTER = [
-      { id: 'npc01', name: 'Bu Sari', role: 'Toko Benih', hx: 11, hz: -5, roof: 0x2563eb, shirt: 0xec4899, pants: 0x1e293b, hair: 0x3f2314, routeIdx: 0, quote: 'Benih segar siap ditanam di kebun 10x10-mu!' },
-      { id: 'npc02', name: 'Pak Budi', role: 'Pandai Besi', hx: 18, hz: -5, roof: 0x475569, shirt: 0x334155, pants: 0x0f172a, hair: 0x1e293b, routeIdx: 2, quote: 'Bawa bijih besi kalau mau upgrade alat sampai Lv.3!' },
-      { id: 'npc03', name: 'Raka', role: 'Nelayan Sungai', hx: 10, hz: 15, roof: 0x0284c7, shirt: 0x0ea5e9, pants: 0x1e3a8a, hair: 0x451a03, routeIdx: 0, quote: 'Ikan sungai paling banyak muncul di dermaga selatan.' },
-      { id: 'npc04', name: 'Ayu', role: 'Ahli Artisan', hx: -10, hz: -5, roof: 0xeab308, shirt: 0xfacc15, pants: 0x713f12, hair: 0x291509, routeIdx: 1, quote: 'Madu dan selai artisan punya nilai jual tinggi!' },
-      { id: 'npc05', name: 'Damar', role: 'Penjaga Hutan', hx: -31, hz: -5, roof: 0x15803d, shirt: 0x16a34a, pants: 0x3f2e21, hair: 0x1c1917, routeIdx: 3, quote: 'Pohon di hutan barat akan tumbuh kembali keesokan hari.' },
-      { id: 'npc06', name: 'Nadia', role: 'Perawat Onsen', hx: 31, hz: -14, roof: 0x06b6d4, shirt: 0x67e8f9, pants: 0x1e293b, hair: 0x4a2511, routeIdx: 2, quote: 'Air hangat onsen menenangkan otot setelah seharian bekerja.' },
-      { id: 'npc07', name: 'Bagas', role: 'Peternak', hx: -18, hz: -5, roof: 0xb91c1c, shirt: 0xdc2626, pants: 0x27272a, hair: 0x3b2314, routeIdx: 1, quote: 'Jangan lupa beri makan ayam dan sapi agar bertelur & berproduksi.' },
-      { id: 'npc08', name: 'Laras', role: 'Koki Sup', hx: 10, hz: -20, roof: 0xea580c, shirt: 0xf97316, pants: 0x292524, hair: 0x27140a, routeIdx: 4, quote: 'Sup hangat buatan rumah sangat ampuh memulihkan stamina.' },
-      { id: 'npc09', name: 'Tio', role: 'Penambang', hx: -31, hz: -14, roof: 0x64748b, shirt: 0x94a3b8, pants: 0x1e293b, hair: 0x18181b, routeIdx: 1, quote: 'Batu berkilau di barat laut menyimpan bijih besi berharga.' },
-      { id: 'npc10', name: 'Citra', role: 'Kolektor Herba', hx: -31, hz: 15, roof: 0xdb2777, shirt: 0xf472b6, pants: 0x312e81, hair: 0x3c1e10, routeIdx: 3, quote: 'Beri hutan dan herba sering tumbuh di sudut lembah.' },
-      { id: 'npc11', name: 'Hendra', role: 'Papan Misi', hx: 17, hz: 15, roof: 0x92400e, shirt: 0xb45309, pants: 0x1c1917, hair: 0x2e1a0f, routeIdx: 0, quote: 'Selesaikan misi warga untuk tambahan koin emas!' },
-      { id: 'npc12', name: 'Mila', role: 'Penggiling', hx: -10, hz: -20, roof: 0xd97706, shirt: 0xfbbf24, pants: 0x451a03, hair: 0x33190c, routeIdx: 4, quote: 'Gandum emas yang digiling menjadi tepung terasa sangat halus.' },
-      { id: 'npc13', name: 'Rendi', role: 'Festival', hx: 31, hz: 15, roof: 0x7c3aed, shirt: 0x8b5cf6, pants: 0x1e1b4b, hair: 0x1f120b, routeIdx: 2, quote: 'Cek kalender festival agar tidak melewatkan bonus jual!' },
-      { id: 'npc14', name: 'Wulan', role: 'Hewan Peliharaan', hx: -18, hz: -20, roof: 0x0d9488, shirt: 0x2dd4bf, pants: 0x134e4a, hair: 0x2c160b, routeIdx: 3, quote: 'Piko selalu setia menemani langkahmu mengelilingi lembah.' },
-      { id: 'npc15', name: 'Pak Surya', role: 'Kepala Desa', hx: 18, hz: -20, roof: 0x4f46e5, shirt: 0x6366f1, pants: 0x1e293b, hair: 0xd6d3d1, routeIdx: 4, quote: 'Selamat datang di Lembah Harmoni, kini tampil makin HD!' }
+      { id: 'npc01', name: 'Bu Sari', role: 'Toko Benih', hx: 11, hz: -5, roof: 0x2563eb, shirt: 0xec4899, pants: 0x1e293b, hair: 0x3f2314, routeIdx: 0, fav: ['berry', 'honey'], like: ['turnip', 'corn', 'berry_wild'], bestFriendQuote: 'Kamu sudah seperti keluarga sendiri! Ini hadiah kecil dari toko benih untukmu.', quote: 'Benih segar siap ditanam di kebun 10x10-mu!' },
+      { id: 'npc02', name: 'Pak Budi', role: 'Pandai Besi', hx: 18, hz: -5, roof: 0x475569, shirt: 0x334155, pants: 0x0f172a, hair: 0x1e293b, routeIdx: 2, fav: ['ore', 'stew'], like: ['stone', 'wood', 'fish'], bestFriendQuote: 'Kerja kerasmu menempa tanah lembah ini luar biasa, sahabat!', quote: 'Bawa bijih besi kalau mau upgrade alat sampai Lv.3!' },
+      { id: 'npc03', name: 'Raka', role: 'Nelayan Sungai', hx: 10, hz: 15, roof: 0x0284c7, shirt: 0x0ea5e9, pants: 0x1e3a8a, hair: 0x451a03, routeIdx: 0, fav: ['fish', 'grilled_fish'], like: ['corn', 'wood', 'herb'], bestFriendQuote: 'Spot rahasia terbaik di sungai selatan selalu terbuka untukmu, kawan!', quote: 'Ikan sungai paling banyak muncul di dermaga selatan.' },
+      { id: 'npc04', name: 'Ayu', role: 'Ahli Artisan', hx: -10, hz: -5, roof: 0xeab308, shirt: 0xfacc15, pants: 0x713f12, hair: 0x291509, routeIdx: 1, fav: ['jam', 'honey'], like: ['berry', 'wheat', 'milk'], bestFriendQuote: 'Cita rasa olahanmu sudah setara maestro artisan lembah!', quote: 'Madu dan selai artisan punya nilai jual tinggi!' },
+      { id: 'npc05', name: 'Damar', role: 'Penjaga Hutan', hx: -31, hz: -5, roof: 0x15803d, shirt: 0x16a34a, pants: 0x3f2e21, hair: 0x1c1917, routeIdx: 3, fav: ['herb', 'berry_wild'], like: ['wood', 'honey', 'turnip'], bestFriendQuote: 'Pepohonan dan satwa hutan ikut gembira setiap kali kamu melintas.', quote: 'Pohon di hutan barat akan tumbuh kembali keesokan hari.' },
+      { id: 'npc06', name: 'Nadia', role: 'Perawat Onsen', hx: 31, hz: -14, roof: 0x06b6d4, shirt: 0x67e8f9, pants: 0x1e293b, hair: 0x4a2511, routeIdx: 2, fav: ['herb', 'milk'], like: ['honey', 'berry', 'egg'], bestFriendQuote: 'Kehadiranmu membawa ketenangan hangat di seluruh penjuru desa.', quote: 'Air hangat onsen menenangkan otot setelah seharian bekerja.' },
+      { id: 'npc07', name: 'Bagas', role: 'Peternak', hx: -18, hz: -5, roof: 0xb91c1c, shirt: 0xdc2626, pants: 0x27272a, hair: 0x3b2314, routeIdx: 1, fav: ['milk', 'omelet'], like: ['corn', 'wheat', 'egg'], bestFriendQuote: 'Kiko, Cici, dan Moli selalu bersemangat begitu mendengar langkahmu!', quote: 'Jangan lupa beri makan ayam dan sapi agar bertelur & berproduksi.' },
+      { id: 'npc08', name: 'Laras', role: 'Koki Sup', hx: 10, hz: -20, roof: 0xea580c, shirt: 0xf97316, pants: 0x292524, hair: 0x27140a, routeIdx: 4, fav: ['stew', 'berry_pie'], like: ['egg', 'milk', 'flour', 'omelet'], bestFriendQuote: 'Resep rahasia dapurku kini resmi menjadi milikmu juga, sahabat!', quote: 'Sup hangat buatan rumah sangat ampuh memulihkan stamina.' },
+      { id: 'npc09', name: 'Tio', role: 'Penambang', hx: -31, hz: -14, roof: 0x64748b, shirt: 0x94a3b8, pants: 0x1e293b, hair: 0x18181b, routeIdx: 1, fav: ['ore', 'stone'], like: ['stew', 'omelet', 'fish'], bestFriendQuote: 'Tidak ada rekan tambang yang lebih tangguh darimu di lembah ini!', quote: 'Batu berkilau di barat laut menyimpan bijih besi berharga.' },
+      { id: 'npc10', name: 'Citra', role: 'Kolektor Herba', hx: -31, hz: 15, roof: 0xdb2777, shirt: 0xf472b6, pants: 0x312e81, hair: 0x3c1e10, routeIdx: 3, fav: ['berry_wild', 'berry'], like: ['herb', 'honey', 'jam'], bestFriendQuote: 'Koleksi botani terbaikku terinspirasi dari kebun indahmu!', quote: 'Beri hutan dan herba sering tumbuh di sudut lembah.' },
+      { id: 'npc11', name: 'Hendra', role: 'Papan Misi', hx: 17, hz: 15, roof: 0x92400e, shirt: 0xb45309, pants: 0x1c1917, hair: 0x2e1a0f, routeIdx: 0, fav: ['corn', 'fish'], like: ['wood', 'stone', 'turnip'], bestFriendQuote: 'Seluruh warga mengandalkanmu sebagai pahlawan Lembah Harmoni!', quote: 'Selesaikan misi warga untuk tambahan koin emas!' },
+      { id: 'npc12', name: 'Mila', role: 'Penggiling', hx: -10, hz: -20, roof: 0xd97706, shirt: 0xfbbf24, pants: 0x451a03, hair: 0x33190c, routeIdx: 4, fav: ['wheat', 'flour'], like: ['berry_pie', 'milk', 'honey'], bestFriendQuote: 'Hasil panen gandum dan tepungmu adalah yang paling murni di desa!', quote: 'Gandum emas yang digiling menjadi tepung terasa sangat halus.' },
+      { id: 'npc13', name: 'Rendi', role: 'Festival', hx: 31, hz: 15, roof: 0x7c3aed, shirt: 0x8b5cf6, pants: 0x1e1b4b, hair: 0x1f120b, routeIdx: 2, fav: ['jam', 'berry_pie'], like: ['berry', 'corn', 'fish', 'honey'], bestFriendQuote: 'Setiap festival desa terasa jauh lebih meriah sejak kamu tinggal di sini!', quote: 'Cek kalender festival agar tidak melewatkan bonus jual!' },
+      { id: 'npc14', name: 'Wulan', role: 'Hewan Peliharaan', hx: -18, hz: -20, roof: 0x0d9488, shirt: 0x2dd4bf, pants: 0x134e4a, hair: 0x2c160b, routeIdx: 3, fav: ['egg', 'milk'], like: ['fish', 'berry_wild', 'omelet'], bestFriendQuote: 'Piko sangat menyayangimu—dan aku pun bangga menjadi sahabatmu!', quote: 'Piko selalu setia menemani langkahmu mengelilingi lembah.' },
+      { id: 'npc15', name: 'Pak Surya', role: 'Kepala Desa', hx: 18, hz: -20, roof: 0x4f46e5, shirt: 0x6366f1, pants: 0x1e293b, hair: 0xd6d3d1, routeIdx: 4, fav: ['honey', 'stew'], like: ['turnip', 'corn', 'wheat', 'jam'], bestFriendQuote: 'Lembah Harmoni makmur dan penuh persahabatan berkat ketulusanmu!', quote: 'Selamat datang di Lembah Harmoni, kini tampil makin HD!' }
     ];
 
     function createDefaultState() {
@@ -400,7 +422,13 @@
         }
       }
       const npcFriendship = {};
-      NPC_ROSTER.forEach(n => { npcFriendship[n.name] = 20; });
+      const npcGiftedToday = {};
+      const npcRewardClaimed = {};
+      NPC_ROSTER.forEach(n => {
+        npcFriendship[n.name] = 20;
+        npcGiftedToday[n.name] = false;
+        npcRewardClaimed[n.name] = false;
+      });
 
       return {
         version: 7,
@@ -417,6 +445,8 @@
           seed_turnip: 6, seed_corn: 4, seed_berry: 2, seed_wheat: 4,
           wood: 10, stone: 8, ore: 2, berry_wild: 2
         },
+        storage: {},
+        currentArea: 'outdoor',
         farm,
         animals: {
           chickens: [
@@ -439,6 +469,8 @@
           { id: 'q3', title: 'Pancing 2 Ikan Sungai', target: 2, progress: 0, reward: 240, claimed: false }
         ],
         npcFriendship,
+        npcGiftedToday,
+        npcRewardClaimed,
         playerPos: { x: 0, z: 3.5 }
       };
     }
@@ -463,6 +495,8 @@
           ...parsed,
           toolLevels: { ...base.toolLevels, ...(parsed.toolLevels || {}) },
           inventory: { ...base.inventory, ...(parsed.inventory || {}) },
+          storage: { ...(parsed.storage || {}) },
+          currentArea: parsed.currentArea === 'interior' ? 'interior' : 'outdoor',
           animals: {
             chickens: Array.isArray(parsed.animals?.chickens) ? parsed.animals.chickens : base.animals.chickens,
             cows: Array.isArray(parsed.animals?.cows) ? parsed.animals.cows : base.animals.cows
@@ -475,6 +509,8 @@
           },
           quests: Array.isArray(parsed.quests) && parsed.quests.length ? parsed.quests : base.quests,
           npcFriendship: { ...base.npcFriendship, ...(parsed.npcFriendship || {}) },
+          npcGiftedToday: { ...base.npcGiftedToday, ...(parsed.npcGiftedToday || {}) },
+          npcRewardClaimed: { ...base.npcRewardClaimed, ...(parsed.npcRewardClaimed || {}) },
           playerPos: parsed.playerPos || base.playerPos,
           version: 7
         };
@@ -492,7 +528,9 @@
     let state = loadAndMigrateState();
 
     function saveGame(manual = false) {
-      state.playerPos = { x: Number(playerRig.root.position.x.toFixed(2)), z: Number(playerRig.root.position.z.toFixed(2)) };
+      if (typeof playerRig !== 'undefined' && playerRig && playerRig.root && state.currentArea === 'outdoor') {
+        state.playerPos = { x: Number(playerRig.root.position.x.toFixed(2)), z: Number(playerRig.root.position.z.toFixed(2)) };
+      }
       localStorage.setItem(SAVE_KEY, JSON.stringify(state));
       if (manual) showToast('💾 Progres tersimpan aman!');
     }
@@ -506,9 +544,24 @@
       setTimeout(() => el.remove(), 3000);
     }
 
-    // =========================================================================
-    // 2. TEKSTUR PROSEDURAL HD + BUMPMAP (1024x1024)
-    // =========================================================================
+    function getHeartLevel(pts) {
+      return Math.min(5, Math.max(0, Math.floor((pts || 0) / 20)));
+    }
+
+    function renderHeartIcons(pts) {
+      const filled = getHeartLevel(pts);
+      return '❤️'.repeat(filled) + '🤍'.repeat(5 - filled);
+    }
+
+    function getFriendshipTierLabel(pts) {
+      const h = getHeartLevel(pts);
+      if (h >= 5) return 'Sahabat Sejati';
+      if (h === 4) return 'Sahabat Dekat';
+      if (h === 3) return 'Teman Baik';
+      if (h === 2) return 'Kenalan Akrab';
+      return 'Warga Desa';
+    }
+
     function createHDTextureSet(type) {
       const colorCanvas = document.createElement('canvas');
       colorCanvas.width = 1024; colorCanvas.height = 1024;
@@ -616,9 +669,6 @@
       return { map, bumpMap };
     }
 
-    // =========================================================================
-    // 3. SETUP THREE.JS SCENE, ENVIRONMENT REFLECTION & SHADOW MENGIKUTI PEMAIN
-    // =========================================================================
     const canvas = document.getElementById('gameCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -692,13 +742,20 @@
     const roofTex = createHDTextureSet('roof_tiles');
     const woodTex = createHDTextureSet('wood_plank');
 
+    const outdoorWorldGroup = new THREE.Group();
+    scene.add(outdoorWorldGroup);
+
+    const interiorWorldGroup = new THREE.Group();
+    interiorWorldGroup.visible = false;
+    scene.add(interiorWorldGroup);
+
     const ground = new THREE.Mesh(
       new THREE.PlaneGeometry(180, 180),
       new THREE.MeshStandardMaterial({ map: grassTex.map, bumpMap: grassTex.bumpMap, bumpScale: 0.09, roughness: 0.86, envMapIntensity: 0.45 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
-    scene.add(ground);
+    outdoorWorldGroup.add(ground);
 
     const cloudGroup = new THREE.Group();
     const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
@@ -712,7 +769,7 @@
       cg.position.set(-45 + (i % 4) * 30, 26 + (i % 3) * 3, -38 + Math.floor(i / 4) * 24);
       cloudGroup.add(cg);
     }
-    scene.add(cloudGroup);
+    outdoorWorldGroup.add(cloudGroup);
 
     const rainCount = 450;
     const rainGeo = new THREE.BufferGeometry();
@@ -728,7 +785,7 @@
       new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.16, transparent: true, opacity: 0.78 })
     );
     rainSystem.visible = false;
-    scene.add(rainSystem);
+    outdoorWorldGroup.add(rainSystem);
 
     const fireflies = [];
     const fireflyMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
@@ -738,13 +795,10 @@
       const bz = -24 + Math.floor(i / 7) * 14;
       ff.position.set(bx, 1.2 + Math.random() * 1.5, bz);
       ff.visible = false;
-      scene.add(ff);
+      outdoorWorldGroup.add(ff);
       fireflies.push({ mesh: ff, bx, bz, phase: Math.random() * Math.PI * 2 });
     }
 
-    // =========================================================================
-    // 4. JALAN RAYA HD, PAGAR KAYU TEPI JALAN & LAMPU JALAN
-    // =========================================================================
     const streetLamps = [];
     ROAD_SEGMENTS.forEach(seg => {
       const rMap = roadTex.map.clone(); rMap.needsUpdate = true;
@@ -759,7 +813,7 @@
       );
       borderMesh.position.set(seg.x, 0.02, seg.z);
       borderMesh.receiveShadow = true;
-      scene.add(borderMesh);
+      outdoorWorldGroup.add(borderMesh);
 
       const roadMesh = new THREE.Mesh(
         new THREE.BoxGeometry(seg.w, 0.06, seg.d),
@@ -767,7 +821,7 @@
       );
       roadMesh.position.set(seg.x, 0.045, seg.z);
       roadMesh.receiveShadow = true;
-      scene.add(roadMesh);
+      outdoorWorldGroup.add(roadMesh);
     });
 
     const fenceMat = new THREE.MeshStandardMaterial({ map: woodTex.map, bumpMap: woodTex.bumpMap, bumpScale: 0.05, roughness: 0.8 });
@@ -778,13 +832,13 @@
       const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, dist), fenceMat);
       rail.position.set((x1 + x2) / 2, 0.58, (z1 + z2) / 2);
       rail.rotation.y = angle; rail.castShadow = true;
-      scene.add(rail);
+      outdoorWorldGroup.add(rail);
       for (let s = 0; s <= steps; s++) {
         const t = s / steps;
         const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.16), fenceMat);
         post.position.set(x1 + (x2 - x1) * t, 0.425, z1 + (z2 - z1) * t);
         post.castShadow = true;
-        scene.add(post);
+        outdoorWorldGroup.add(post);
       }
     }
     buildWoodFenceLine(-32, 24.4, -3.2, 24.4);
@@ -801,16 +855,15 @@
       ptLight.position.y = 3.6;
       g.add(post, lantern, ptLight);
       g.position.set(x, 0, z);
-      scene.add(g);
+      outdoorWorldGroup.add(g);
       streetLamps.push({ bulbMat, ptLight });
     }
     [[-3.0, 5.5], [3.0, 18.5], [14, 5.2], [27.0, -6], [-21.0, -8], [10, 19.0]].forEach(([x, z]) => addStreetLamp(x, z));
 
-    // =========================================================================
-    // 5. BANGUNAN RUMAH HD DENGAN LIS ATAP & KUSEN BERLAPIS
-    // =========================================================================
     const colliders = [];
     const interactables = [];
+    const interiorColliders = [];
+    const interiorInteractables = [];
     const buildingWindows = [];
 
     function createHDBuilding(opts) {
@@ -831,7 +884,6 @@
       wall.position.y = 0.48 + h / 2; wall.castShadow = true; wall.receiveShadow = true;
       group.add(wall);
 
-      // Lis dinding atas sebelum atap
       const eaveTrim = new THREE.Mesh(
         new THREE.BoxGeometry(w + 0.28, 0.16, d + 0.28),
         new THREE.MeshStandardMaterial({ map: woodTex.map, color: 0x4a2e19, roughness: 0.7 })
@@ -891,7 +943,7 @@
       group.add(signBoard);
 
       group.position.set(x, 0, z);
-      scene.add(group);
+      outdoorWorldGroup.add(group);
 
       colliders.push({ minX: x - w / 2 - 0.3, maxX: x + w / 2 + 0.3, minZ: z - d / 2 - 0.3, maxZ: z + d / 2 + 0.3, name });
       if (interactType) {
@@ -899,7 +951,7 @@
       }
     }
 
-    createHDBuilding({ x: -5.5, z: -5.5, w: 5.2, h: 3.1, d: 4.4, roofColor: 0xd97706, name: 'Rumah Pemain', interactType: 'house', interactLabel: 'Masuk Rumah (Tidur & Masak)' });
+    createHDBuilding({ x: -5.5, z: -5.5, w: 5.2, h: 3.1, d: 4.4, roofColor: 0xd97706, name: 'Rumah Pemain', interactType: 'enter_house', interactLabel: 'Masuk ke Dalam Rumah Pemain' });
     createHDBuilding({ x: -17.5, z: 10.5, w: 5.2, h: 2.9, d: 4.2, roofColor: 0xb91c1c, name: 'Kandang Ternak', interactType: 'barn', interactLabel: 'Kelola Ayam & Sapi' });
     createHDBuilding({ x: 31, z: -5.5, w: 5.0, h: 3.0, d: 4.2, roofColor: 0x334155, name: 'Bengkel Alat', interactType: 'blacksmith', interactLabel: 'Upgrade Alat (Lv.1-3)' });
 
@@ -911,7 +963,162 @@
       });
     });
 
+    function buildPlayerHouseInterior() {
+      const floorMap = woodTex.map.clone(); floorMap.needsUpdate = true;
+      const floorBump = woodTex.bumpMap.clone(); floorBump.needsUpdate = true;
+      floorMap.repeat.set(4, 3); floorBump.repeat.set(4, 3);
+
+      const floor = new THREE.Mesh(
+        new THREE.BoxGeometry(10.6, 0.25, 8.6),
+        new THREE.MeshStandardMaterial({ map: floorMap, bumpMap: floorBump, bumpScale: 0.06, roughness: 0.65 })
+      );
+      floor.position.set(0, -0.125, 0);
+      floor.receiveShadow = true;
+      interiorWorldGroup.add(floor);
+
+      const rug = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.15, 2.15, 0.04, 32),
+        new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.9 })
+      );
+      rug.scale.set(1.25, 1, 0.92);
+      rug.position.set(0, 0.02, 0.4);
+      rug.receiveShadow = true;
+      const rugBorder = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.3, 2.3, 0.03, 32),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.85 })
+      );
+      rugBorder.scale.set(1.25, 1, 0.92);
+      rugBorder.position.set(0, 0.015, 0.4);
+      interiorWorldGroup.add(rug, rugBorder);
+
+      const intWallMat = new THREE.MeshStandardMaterial({ map: wallTex.map, bumpMap: wallTex.bumpMap, bumpScale: 0.05, roughness: 0.8 });
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(10.6, 3.6, 0.35), intWallMat);
+      backWall.position.set(0, 1.8, -4.2); backWall.receiveShadow = true;
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.6, 8.6), intWallMat);
+      leftWall.position.set(-5.2, 1.8, 0); leftWall.receiveShadow = true;
+      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.6, 8.6), intWallMat);
+      rightWall.position.set(5.2, 1.8, 0); rightWall.receiveShadow = true;
+      const frontWallL = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.6, 0.35), intWallMat);
+      frontWallL.position.set(-3.2, 1.8, 4.2);
+      const frontWallR = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.6, 0.35), intWallMat);
+      frontWallR.position.set(3.2, 1.8, 4.2);
+      interiorWorldGroup.add(backWall, leftWall, rightWall, frontWallL, frontWallR);
+
+      [-2.4, 2.4].forEach(wx => {
+        const wFrame = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.25, 0.14), new THREE.MeshStandardMaterial({ color: 0x4a2e19 }));
+        wFrame.position.set(wx, 2.15, -3.98);
+        const wGlass = new THREE.Mesh(new THREE.BoxGeometry(1.16, 1.02, 0.16), new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0xfef08a, emissiveIntensity: 0.65, roughness: 0.1 }));
+        wGlass.position.set(wx, 2.15, -3.96);
+        interiorWorldGroup.add(wFrame, wGlass);
+      });
+
+      const exitMat = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.06, 0.9), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.85 }));
+      exitMat.position.set(0, 0.03, 3.65);
+      const doorSlab = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 0.16), new THREE.MeshStandardMaterial({ map: woodTex.map, color: 0x5c3a21 }));
+      doorSlab.position.set(0, 1.2, 4.18);
+      interiorWorldGroup.add(exitMat, doorSlab);
+      interiorInteractables.push({ x: 0, z: 3.3, radius: 1.9, type: 'exit_house', label: 'Keluar ke Halaman Rumah' });
+
+      // 1. Kasur Kayu (Sisi Kiri Belakang)
+      const bedGroup = new THREE.Group();
+      const bedFrame = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.45, 2.9), new THREE.MeshStandardMaterial({ map: woodTex.map, color: 0x6b4226, roughness: 0.65 }));
+      bedFrame.position.y = 0.225; bedFrame.castShadow = true;
+      const headboard = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.25, 0.2), new THREE.MeshStandardMaterial({ map: woodTex.map, color: 0x52311b }));
+      headboard.position.set(0, 0.625, -1.35); headboard.castShadow = true;
+      const mattress = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.28, 2.65), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 }));
+      mattress.position.set(0, 0.52, 0.05);
+      const blanket = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.31, 1.85), new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.8 }));
+      blanket.position.set(0, 0.53, 0.46);
+      const pillow = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.18, 0.52), new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.7 }));
+      pillow.position.set(0, 0.72, -0.92);
+      bedGroup.add(bedFrame, headboard, mattress, blanket, pillow);
+      bedGroup.position.set(-3.6, 0, -2.3);
+      interiorWorldGroup.add(bedGroup);
+      interiorColliders.push({ minX: -4.85, maxX: -2.35, minZ: -3.95, maxZ: -0.7 });
+      interiorInteractables.push({ x: -2.0, z: -2.2, radius: 1.8, type: 'bed', label: 'Tidur di Kasur (Pulihkan Stamina & Simpan)' });
+
+      // 2. Dapur Masak (Sisi Tengah-Kanan Belakang)
+      const kitchenGroup = new THREE.Group();
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.95, 1.15), new THREE.MeshStandardMaterial({ map: woodTex.map, color: 0x78350f, roughness: 0.6 }));
+      counter.position.y = 0.475; counter.castShadow = true;
+      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.1, 1.24), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.2 }));
+      counterTop.position.y = 0.98;
+      const stoveBase = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.12, 0.88), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 }));
+      stoveBase.position.set(-0.65, 1.06, 0);
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.25, 0.32, 16), new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.75, roughness: 0.25 }));
+      pot.position.set(-0.65, 1.26, 0); pot.castShadow = true;
+      const cuttingBoard = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.06, 0.55), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+      cuttingBoard.position.set(0.65, 1.05, 0.05);
+      kitchenGroup.add(counter, counterTop, stoveBase, pot, cuttingBoard);
+      kitchenGroup.position.set(0.6, 0, -3.25);
+      interiorWorldGroup.add(kitchenGroup);
+      interiorColliders.push({ minX: -1.0, maxX: 2.2, minZ: -4.05, maxZ: -2.5 });
+      interiorInteractables.push({ x: 0.6, z: -1.85, radius: 1.85, type: 'kitchen', label: 'Dapur Masak (Masak Hidangan Stamina)' });
+
+      // 3. Lemari Penyimpanan (Sisi Kanan)
+      const chestGroup = new THREE.Group();
+      const wardrobe = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.25, 2.2), new THREE.MeshStandardMaterial({ map: woodTex.map, bumpMap: woodTex.bumpMap, bumpScale: 0.06, color: 0x5c3a21, roughness: 0.55 }));
+      wardrobe.position.y = 1.125; wardrobe.castShadow = true;
+      const doorLine = new THREE.Mesh(new THREE.BoxGeometry(1.24, 2.05, 0.05), new THREE.MeshStandardMaterial({ color: 0x29170b }));
+      doorLine.position.y = 1.125;
+      const handleL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.2 }));
+      handleL.position.set(-0.63, 1.1, -0.18);
+      const handleR = handleL.clone(); handleR.position.set(-0.63, 1.1, 0.18);
+      chestGroup.add(wardrobe, doorLine, handleL, handleR);
+      chestGroup.position.set(4.15, 0, -1.2);
+      interiorWorldGroup.add(chestGroup);
+      interiorColliders.push({ minX: 3.35, maxX: 4.95, minZ: -2.45, maxZ: 0.05 });
+      interiorInteractables.push({ x: 2.85, z: -1.2, radius: 1.85, type: 'storage', label: 'Lemari Penyimpanan Barang' });
+
+      const table = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.1, 20), new THREE.MeshStandardMaterial({ map: woodTex.map, color: 0x854d27 }));
+      table.position.set(3.2, 0.78, 2.1); table.castShadow = true;
+      const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.78, 12), new THREE.MeshStandardMaterial({ color: 0x4a2e19 }));
+      tableLeg.position.set(3.2, 0.39, 2.1);
+      interiorWorldGroup.add(table, tableLeg);
+      interiorColliders.push({ minX: 2.25, maxX: 4.15, minZ: 1.15, maxZ: 3.05 });
+
+      const ceilingLight = new THREE.PointLight(0xffedd5, 1.85, 18);
+      ceilingLight.position.set(0, 3.2, 0);
+      interiorWorldGroup.add(ceilingLight);
+    }
+    buildPlayerHouseInterior();
+
+    function enterPlayerHouse() {
+      state.playerPos = { x: -5.5, z: -1.6 };
+      state.currentArea = 'interior';
+      outdoorWorldGroup.visible = false;
+      interiorWorldGroup.visible = true;
+      playerRig.root.position.set(0, 0, 2.5);
+      playerRig.root.rotation.y = Math.PI;
+      petGroup.position.set(0.9, 0, 2.7);
+      camera.position.set(0, 11.5, 12.5);
+      updateHUD();
+      saveGame(false);
+      showToast('🏠 Masuk ke dalam Rumah Pemain.');
+    }
+
+    function exitPlayerHouse() {
+      state.currentArea = 'outdoor';
+      interiorWorldGroup.visible = false;
+      outdoorWorldGroup.visible = true;
+      const outPos = resolveUnstuckPosition(-5.5, -1.7);
+      playerRig.root.position.set(outPos.x, 0, outPos.z);
+      playerRig.root.rotation.y = 0;
+      petGroup.position.set(outPos.x + 1.1, 0, outPos.z + 0.8);
+      camera.position.set(outPos.x, 16.5, outPos.z + 20.5);
+      updateHUD();
+      saveGame(false);
+      showToast('🌿 Keluar ke halaman Lembah Harmoni.');
+    }
+
     function isPointBlocked(x, z, radius = 0.42) {
+      if (state.currentArea === 'interior') {
+        if (x < -4.65 || x > 4.65 || z < -3.65 || z > 3.75) return true;
+        for (const box of interiorColliders) {
+          if (x + radius > box.minX && x - radius < box.maxX && z + radius > box.minZ && z - radius < box.maxZ) return true;
+        }
+        return false;
+      }
       if (x < -42 || x > 42 || z < -36 || z > 25.5) return true;
       for (const box of colliders) {
         if (x + radius > box.minX && x - radius < box.maxX && z + radius > box.minZ && z - radius < box.maxZ) return true;
@@ -919,9 +1126,6 @@
       return false;
     }
 
-    // =========================================================================
-    // 6. RUMPUT 3D BERGOYANG TERTIUP ANGIN (INSTANCED MESH)
-    // =========================================================================
     const GRASS_COUNT = 2600;
     const grassBladeGeo = new THREE.ConeGeometry(0.08, 0.46, 4);
     grassBladeGeo.translate(0, 0.23, 0);
@@ -939,7 +1143,6 @@
       attempts++;
       const gx = -40 + Math.random() * 80;
       const gz = -34 + Math.random() * 59;
-      // Hindari jalan, kebun 10x10, onsen, dan bangunan
       const onRoad = ROAD_SEGMENTS.some(s => Math.abs(gx - s.x) < s.w * 0.62 && Math.abs(gz - s.z) < s.d * 0.62);
       const onFarm = gx > -15.2 && gx < -1.2 && gz > 5.5 && gz < 19.5;
       const onOnsen = Math.hypot(gx - 31, gz - (-24)) < 5.0;
@@ -962,11 +1165,8 @@
     grassInstanced.count = placedGrass;
     grassInstanced.instanceMatrix.needsUpdate = true;
     if (grassInstanced.instanceColor) grassInstanced.instanceColor.needsUpdate = true;
-    scene.add(grassInstanced);
+    outdoorWorldGroup.add(grassInstanced);
 
-    // =========================================================================
-    // 7. KEBUN 10x10 HD DENGAN GEOMETRI 3D BERBEDA PER JENIS TANAMAN
-    // =========================================================================
     const FARM_ORIGIN = { x: -13.5, z: 7.0 };
     const TILE_SIZE = 1.15;
     const farmMeshes = [];
@@ -977,10 +1177,9 @@
     );
     farmFence.position.set(FARM_ORIGIN.x + 4.5 * TILE_SIZE, 0.04, FARM_ORIGIN.z + 4.5 * TILE_SIZE);
     farmFence.receiveShadow = true;
-    scene.add(farmFence);
+    outdoorWorldGroup.add(farmFence);
 
     function buildCropArchetypeParts() {
-      // Lobak (turnip): umbi putih-merah + daun melebar
       const turnipGroup = new THREE.Group();
       const tBulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 12), new THREE.MeshStandardMaterial({ color: 0xfef2f2, roughness: 0.35 }));
       tBulb.scale.set(1, 1.15, 1); tBulb.position.y = 0.14; tBulb.castShadow = true;
@@ -990,17 +1189,18 @@
       tLeaves.position.y = 0.42; tLeaves.castShadow = true;
       turnipGroup.add(tBulb, tTop, tLeaves);
 
-      // Jagung (corn): batang tinggi + tongkol kuning + daun puncak
       const cornGroup = new THREE.Group();
       const cStalk = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 0.78, 8), new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.65 }));
       cStalk.position.y = 0.39; cStalk.castShadow = true;
-      const cCob = new THREE.Mesh(new THREE.CapsuleGeometry ? new THREE.CapsuleGeometry(0.08, 0.16, 6, 10) : new THREE.CylinderGeometry(0.08, 0.07, 0.26, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 }));
+      const cobGeo = THREE.CapsuleGeometry
+        ? new THREE.CapsuleGeometry(0.08, 0.16, 6, 10)
+        : new THREE.CylinderGeometry(0.08, 0.07, 0.26, 10);
+      const cCob = new THREE.Mesh(cobGeo, new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.35 }));
       cCob.position.set(0.11, 0.44, 0.05); cCob.rotation.z = -0.35; cCob.castShadow = true;
       const cTassel = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.26, 6), new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.6 }));
       cTassel.position.y = 0.84;
       cornGroup.add(cStalk, cCob, cTassel);
 
-      // Stroberi (berry): semak daun rimbun + buah merah
       const berryGroup = new THREE.Group();
       const bBush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 1), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.65 }));
       bBush.position.y = 0.24; bBush.castShadow = true;
@@ -1009,7 +1209,6 @@
       const b2 = b1.clone(); b2.position.set(-0.15, 0.2, 0.14);
       berryGroup.add(bBush, b1, b2);
 
-      // Gandum (wheat): rumpun tangkai ramping + bulir emas
       const wheatGroup = new THREE.Group();
       const wStem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.62, 8), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 }));
       wStem.position.y = 0.31; wStem.castShadow = true;
@@ -1031,7 +1230,7 @@
       );
       soilMesh.position.set(wx, 0.09, wz);
       soilMesh.receiveShadow = true;
-      scene.add(soilMesh);
+      outdoorWorldGroup.add(soilMesh);
 
       const cropGroup = new THREE.Group();
       const sprout = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.25, 6), new THREE.MeshStandardMaterial({ color: 0x86efac, roughness: 0.6 }));
@@ -1041,7 +1240,7 @@
       cropGroup.add(sprout);
       cropGroup.position.set(wx, 0.15, wz);
       cropGroup.visible = false;
-      scene.add(cropGroup);
+      outdoorWorldGroup.add(cropGroup);
 
       farmMeshes.push({ soilMesh, cropGroup, sprout, archetypes, wx, wz });
     }
@@ -1051,7 +1250,7 @@
       new THREE.MeshBasicMaterial({ color: 0xfde047, wireframe: true })
     );
     targetBox.visible = false;
-    scene.add(targetBox);
+    outdoorWorldGroup.add(targetBox);
 
     function syncFarmVisuals() {
       for (let i = 0; i < 100; i++) {
@@ -1089,9 +1288,6 @@
     }
     syncFarmVisuals();
 
-    // =========================================================================
-    // 8. STASIUN ARTISAN, ONSEN PANTULAN AIR PANAS, SUNGAI REFLEKTIF & ALAM HD
-    // =========================================================================
     function createArtisanStationHD(x, z) {
       const g = new THREE.Group();
       const bench = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.75, 1.15), new THREE.MeshStandardMaterial({ map: woodTex.map, bumpMap: woodTex.bumpMap, bumpScale: 0.06, roughness: 0.7 }));
@@ -1112,7 +1308,7 @@
       wheel.rotation.z = Math.PI / 2; wheel.position.set(0.75, 1.1, 0);
       g.add(bench, postL, postR, canopy, hive, jar, wheel);
       g.position.set(x, 0, z);
-      scene.add(g);
+      outdoorWorldGroup.add(g);
       colliders.push({ minX: x - 1.4, maxX: x + 1.4, minZ: z - 0.75, maxZ: z + 0.75, name: 'Stasiun Artisan' });
       interactables.push({ x, z: z + 1.4, radius: 2.1, type: 'artisan', label: 'Sarang Lebah & Mesin Artisan' });
     }
@@ -1125,7 +1321,7 @@
       trim.position.y = h - 0.05;
       g.add(box, trim);
       g.position.set(x, 0, z);
-      scene.add(g);
+      outdoorWorldGroup.add(g);
       colliders.push({ minX: x - w / 2 - 0.2, maxX: x + w / 2 + 0.2, minZ: z - d / 2 - 0.2, maxZ: z + d / 2 + 0.2, name: label });
       interactables.push({ x, z: z + d / 2 + 1.0, radius: 2.0, type, label });
     }
@@ -1142,7 +1338,7 @@
     onsenPool.position.set(31, 0.16, -24); onsenPool.receiveShadow = true;
     const onsenRim = new THREE.Mesh(new THREE.TorusGeometry(4.1, 0.38, 12, 32), new THREE.MeshStandardMaterial({ color: 0x64748b, bumpMap: roadTex.bumpMap, bumpScale: 0.08, roughness: 0.88 }));
     onsenRim.rotation.x = Math.PI / 2; onsenRim.position.set(31, 0.32, -24); onsenRim.castShadow = true;
-    scene.add(onsenPool, onsenRim);
+    outdoorWorldGroup.add(onsenPool, onsenRim);
     interactables.push({ x: 31, z: -19.2, radius: 2.8, type: 'onsen', label: 'Berendam di Pemandian Air Panas (+Stamina)' });
 
     const steamParticles = [];
@@ -1150,7 +1346,7 @@
     for (let i = 0; i < 14; i++) {
       const sp = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), steamMat);
       sp.position.set(31 + (Math.random() - 0.5) * 5, 0.8 + Math.random() * 2.5, -24 + (Math.random() - 0.5) * 5);
-      scene.add(sp);
+      outdoorWorldGroup.add(sp);
       steamParticles.push({ mesh: sp, speed: 0.6 + Math.random() * 0.5 });
     }
 
@@ -1160,7 +1356,7 @@
     });
     const river = new THREE.Mesh(new THREE.BoxGeometry(160, 0.16, 12), riverMat);
     river.position.set(0, 0.05, 32); river.receiveShadow = true;
-    scene.add(river);
+    outdoorWorldGroup.add(river);
     colliders.push({ minX: -80, maxX: 80, minZ: 26.2, maxZ: 45, name: 'Sungai Selatan' });
     interactables.push({ x: 0, z: 24.8, radius: 4.2, type: 'fishing_spot', label: 'Dermaga Memancing (Gunakan Pancing)' });
 
@@ -1169,13 +1365,13 @@
     for (let i = 0; i < 18; i++) {
       const rp = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.03, 0.18), rippleMat);
       rp.position.set(-40 + (i % 6) * 16, 0.14, 28 + Math.floor(i / 6) * 3.2);
-      scene.add(rp);
+      outdoorWorldGroup.add(rp);
       riverRipples.push(rp);
     }
 
     const pier = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.24, 5.2), new THREE.MeshStandardMaterial({ map: woodTex.map, bumpMap: woodTex.bumpMap, bumpScale: 0.07 }));
     pier.position.set(0, 0.2, 26.8); pier.castShadow = true; pier.receiveShadow = true;
-    scene.add(pier);
+    outdoorWorldGroup.add(pier);
 
     const resourceNodes = [];
     function spawnTree(x, z) {
@@ -1190,7 +1386,7 @@
       leaves2.position.y = 4.05; leaves2.castShadow = true;
       g.add(trunk, leaves1, leavesSide, leaves2);
       g.position.set(x, 0, z);
-      scene.add(g);
+      outdoorWorldGroup.add(g);
       resourceNodes.push({ type: 'tree', x, z, hp: 3, mesh: g, active: true });
     }
 
@@ -1205,7 +1401,7 @@
         })
       );
       mesh.position.set(x, 0.62, z); mesh.castShadow = true;
-      scene.add(mesh);
+      outdoorWorldGroup.add(mesh);
       resourceNodes.push({ type: 'rock', hasOre, x, z, hp: 3, mesh, active: true });
     }
 
@@ -1219,7 +1415,7 @@
       if (!isPointBlocked(fx, fz, 1.2) && !ROAD_SEGMENTS.some(s => Math.abs(fx - s.x) < s.w * 0.65 && Math.abs(fz - s.z) < s.d * 0.65)) {
         const fl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshStandardMaterial({ color: flowerColors[i % flowerColors.length] }));
         fl.position.set(fx, 0.14, fz);
-        scene.add(fl);
+        outdoorWorldGroup.add(fl);
       }
     }
 
@@ -1233,14 +1429,11 @@
       berry.position.set(0.18, 0.45, 0.14);
       g.add(bush, berry);
       g.position.set(x, 0, z);
-      scene.add(g);
+      outdoorWorldGroup.add(g);
       forageNodes.push({ x, z, itemKey, mesh: g, collected: false });
       interactables.push({ x, z, radius: 1.8, type: 'forage', label: `Ambil ${ITEMS_META[itemKey].name}`, refIdx: forageNodes.length - 1 });
     });
 
-    // =========================================================================
-    // 9. KARAKTER ORANG HD, ALAT 3D ULTRA HD (REFLEKTIF), PARTIKEL & 15 NPC
-    // =========================================================================
     function createDetailedHumanRig(opts) {
       const { shirtColor, pantsColor, hairColor, hatColor = null, skinColor = 0xfad3b8 } = opts;
       const root = new THREE.Group();
@@ -1460,7 +1653,9 @@
     playerRig.armR.add(toolRig.mount);
     toolRig.syncToolModel(state.selectedTool);
 
-    const safeStart = resolveUnstuckPosition(state.playerPos.x, state.playerPos.z);
+    const safeStart = state.currentArea === 'interior'
+      ? { x: 0, z: 2.2 }
+      : resolveUnstuckPosition(state.playerPos.x, state.playerPos.z);
     playerRig.root.position.set(safeStart.x, 0, safeStart.z);
     scene.add(playerRig.root);
 
@@ -1490,9 +1685,15 @@
     const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 0.36, 8), new THREE.MeshStandardMaterial({ color: 0xb45309 }));
     tail.position.set(0, 0.52, -0.36); tail.rotation.x = -0.6;
     petGroup.add(petBody, petHead, earL, earR, tail);
-    petGroup.position.set(safeStart.x + 1.3, 0, safeStart.z + 1.0);
+    petGroup.position.set(safeStart.x + 1.0, 0, safeStart.z + 0.6);
     scene.add(petGroup);
     interactables.push({ x: petGroup.position.x, z: petGroup.position.z, radius: 1.9, type: 'pet', label: 'Elus Piko', dynamicPet: true });
+    interiorInteractables.push({ x: petGroup.position.x, z: petGroup.position.z, radius: 1.9, type: 'pet', label: 'Elus Piko', dynamicPet: true });
+
+    if (state.currentArea === 'interior') {
+      outdoorWorldGroup.visible = false;
+      interiorWorldGroup.visible = true;
+    }
 
     function spawnCow3D(x, z) {
       const g = new THREE.Group();
@@ -1502,7 +1703,7 @@
       patch.position.set(0.22, 0.72, 0.05);
       const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.46), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
       head.position.set(0, 0.74, 0.76); head.castShadow = true;
-      g.add(body, patch, head); g.position.set(x, 0, z); scene.add(g);
+      g.add(body, patch, head); g.position.set(x, 0, z); outdoorWorldGroup.add(g);
     }
     function spawnChicken3D(x, z) {
       const g = new THREE.Group();
@@ -1510,7 +1711,7 @@
       body.position.y = 0.28; body.castShadow = true;
       const comb = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, 0.14), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
       comb.position.set(0, 0.54, 0.08);
-      g.add(body, comb); g.position.set(x, 0, z); scene.add(g);
+      g.add(body, comb); g.position.set(x, 0, z); outdoorWorldGroup.add(g);
     }
     spawnCow3D(-19.2, 15.8);
     spawnChicken3D(-15.6, 15.6);
@@ -1523,11 +1724,11 @@
       const laneOffset = ((idx % 3) - 1) * 0.85;
       const startPt = route[wpIdx];
       rig.root.position.set(startPt.x + laneOffset, 0, startPt.z + laneOffset);
-      scene.add(rig.root);
+      outdoorWorldGroup.add(rig.root);
 
       const interObj = {
         x: rig.root.position.x, z: rig.root.position.z,
-        radius: 2.2, type: 'npc', label: `Bicara dengan ${npc.name} (${npc.role})`, npcName: npc.name
+        radius: 2.2, type: 'npc', label: `Bicara / Hadiah: ${npc.name} (${npc.role})`, npcName: npc.name
       };
       interactables.push(interObj);
 
@@ -1537,9 +1738,6 @@
       };
     });
 
-    // =========================================================================
-    // 10. NAVIGASI RUTE GPS
-    // =========================================================================
     let activeNavTarget = null;
 
     function setNavigationToNPC(npcName) {
@@ -1563,9 +1761,6 @@
       showToast('🧭 Penanda rute dinonaktifkan.');
     }
 
-    // =========================================================================
-    // 11. KONTROL GERAK & TAP/KLIK LANGSUNG DI SEMUA PERANGKAT
-    // =========================================================================
     const keys = {};
     window.addEventListener('keydown', e => {
       keys[e.code] = true;
@@ -1601,6 +1796,7 @@
 
     canvas.addEventListener('pointerdown', e => { pointerDownPos = { x: e.clientX, y: e.clientY }; });
     canvas.addEventListener('pointerup', e => {
+      if (state.currentArea !== 'outdoor') return;
       if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 10) return;
       const rect = canvas.getBoundingClientRect();
       pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -1623,9 +1819,6 @@
 
     function canMoveTo(nx, nz) { return !isPointBlocked(nx, nz, 0.38); }
 
-    // =========================================================================
-    // 12. INTERAKSI & AKSI ALAT DENGAN ANIMASI AYUN ULTRA HD
-    // =========================================================================
     let nearestInteractable = null;
     let hoveredFarmIdx = -1;
 
@@ -1651,6 +1844,10 @@
 
     function triggerToolAction() {
       if (toolAnim.active) return;
+      if (state.currentArea === 'interior') {
+        showToast('🏠 Di dalam rumah gunakan tombol Aksi [E] pada Kasur, Dapur, atau Lemari.');
+        return;
+      }
       const tool = state.selectedTool;
       const px = playerRig.root.position.x + Math.sin(playerRig.root.rotation.y) * 1.15;
       const pz = playerRig.root.position.z + Math.cos(playerRig.root.rotation.y) * 1.15;
@@ -1781,16 +1978,62 @@
     function interactWithNPC(npcName) {
       const npc = NPC_ROSTER.find(n => n.name === npcName);
       if (!npc) return;
-      state.npcFriendship[npcName] = Math.min(100, (state.npcFriendship[npcName] || 15) + 5);
-      if (npcName === 'Bu Sari') { openModal('shop'); return; }
-      showToast(`💬 ${npc.name} (${npc.role}): "${npc.quote}" (+5 ❤️)`);
+      state.npcFriendship[npcName] = Math.min(100, (state.npcFriendship[npcName] || 20) + 2);
       updateHUD();
+      openNPCInteractionModal(npcName);
+    }
+
+    function giveGiftToNPC(npcName, itemKey) {
+      const npc = NPC_ROSTER.find(n => n.name === npcName);
+      if (!npc) return;
+      if (state.npcGiftedToday[npcName]) {
+        showToast(`🎁 Kamu sudah memberi hadiah ke ${npcName} hari ini.`);
+        return;
+      }
+      if (!consumeItem(itemKey, 1)) return;
+
+      state.npcGiftedToday[npcName] = true;
+      const isFav = npc.fav.includes(itemKey);
+      const isLike = npc.like.includes(itemKey);
+      const gain = isFav ? 20 : (isLike ? 12 : 6);
+
+      const prevPts = state.npcFriendship[npcName] || 20;
+      const nextPts = Math.min(100, prevPts + gain);
+      state.npcFriendship[npcName] = nextPts;
+
+      const entity = npcEntities.find(e => e.name === npcName);
+      if (entity) {
+        spawnToolParticles(entity.rig.root.position.x, 1.9, entity.rig.root.position.z, isFav ? 0xec4899 : 0xfacc15, 14, 2.6);
+      }
+
+      if (isFav) {
+        showToast(`💖 ${npcName} SANGAT SUKA ${ITEMS_META[itemKey].name}! (+${gain} ❤️)`);
+      } else if (isLike) {
+        showToast(`😊 ${npcName} menyukai ${ITEMS_META[itemKey].name}! (+${gain} ❤️)`);
+      } else {
+        showToast(`🙂 ${npcName} menerima ${ITEMS_META[itemKey].name}. (+${gain} ❤️)`);
+      }
+
+      if (nextPts >= 100 && !state.npcRewardClaimed[npcName]) {
+        state.npcRewardClaimed[npcName] = true;
+        state.gold += 350;
+        addItem('stew', 1);
+        setTimeout(() => showToast(`🏆 5 Hati tercapai dengan ${npcName}! Hadiah: +350 G & 1 Sup Hangat!`), 450);
+      }
+
+      saveGame(false);
+      updateHUD();
+      openNPCInteractionModal(npcName);
     }
 
     function triggerInteract() {
       if (!nearestInteractable) { triggerToolAction(); return; }
       const it = nearestInteractable;
-      if (it.type === 'forage') {
+      if (it.type === 'enter_house') {
+        enterPlayerHouse();
+      } else if (it.type === 'exit_house') {
+        exitPlayerHouse();
+      } else if (it.type === 'forage') {
         const node = forageNodes[it.refIdx];
         if (!node.collected) {
           node.collected = true; node.mesh.visible = false;
@@ -1813,9 +2056,6 @@
       } else { openModal(it.type); }
     }
 
-    // =========================================================================
-    // 13. PERGANTIAN HARI & CUACA
-    // =========================================================================
     function sleepNextDay() {
       state.day += 1;
       if (state.day > 14) { state.day = 1; state.season = (state.season + 1) % 4; }
@@ -1832,7 +2072,9 @@
       state.animals.chickens.forEach(c => { if (c.fed) c.productReady = true; c.fed = false; });
       state.animals.cows.forEach(c => { if (c.fed) c.productReady = true; c.fed = false; });
 
+      NPC_ROSTER.forEach(n => { state.npcGiftedToday[n.name] = false; });
       state.pet.pettedToday = false;
+
       if (state.artisan.beehive.active) state.artisan.beehive.ready = true;
       if (state.artisan.jamMaker.active) {
         state.artisan.jamMaker.daysLeft = Math.max(0, state.artisan.jamMaker.daysLeft - 1);
@@ -1850,10 +2092,94 @@
       showToast(`🌅 Selamat pagi! ${SEASONS[state.season]} Hari ${state.day} (${state.weather})`);
     }
 
-    // =========================================================================
-    // 14. MODAL UI
-    // =========================================================================
     function getActiveFestival() { return FESTIVALS.find(f => f.season === state.season && f.day === state.day) || null; }
+
+    function openNPCInteractionModal(npcName) {
+      const npc = NPC_ROSTER.find(n => n.name === npcName);
+      if (!npc) return;
+
+      const overlay = document.getElementById('modalOverlay');
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalContent');
+      overlay.style.display = 'flex';
+
+      const pts = state.npcFriendship[npcName] || 20;
+      const hearts = renderHeartIcons(pts);
+      const tier = getFriendshipTierLabel(pts);
+      const gifted = !!state.npcGiftedToday[npcName];
+      const favLabels = npc.fav.map(k => ITEMS_META[k]?.name || k).join(', ');
+      const likeLabels = npc.like.map(k => ITEMS_META[k]?.name || k).join(', ');
+      const spokenQuote = pts >= 80 ? npc.bestFriendQuote : npc.quote;
+
+      const giftableItems = Object.keys(state.inventory).filter(k => ITEMS_META[k] && !k.startsWith('seed_') && state.inventory[k] > 0);
+
+      title.textContent = `💬 ${npc.name} — ${npc.role}`;
+      body.innerHTML = `
+        <div class="dialogue-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <span class="heart-row">${hearts} <strong>(${pts}/100)</strong></span>
+            <span class="tier-tag">✨ ${tier}</span>
+          </div>
+          <p style="margin:4px 0; color:#fef9c3; font-style:italic;">"${spokenQuote}"</p>
+          <div style="font-size:11.5px; color:#cbd5e1;">
+            <div>💖 <strong>Favorit (+20 ❤️):</strong> ${favLabels}</div>
+            <div>😊 <strong>Disukai (+12 ❤️):</strong> ${likeLabels}</div>
+          </div>
+          <div class="btn-row" style="margin-top:4px;">
+            ${npc.name === 'Bu Sari' ? `<button onclick="openModal('shop')">🏪 Buka Toko Benih</button>` : ''}
+            <button class="btn-nav" onclick="setNavigationToNPC('${npc.name}')">🧭 Arahkan Rute</button>
+            <button style="background:#334155; color:#f8fafc;" onclick="openModal('npcs')">👥 Daftar 15 Warga</button>
+          </div>
+        </div>
+        <h4 style="margin:0 0 8px 0; font-size:13.5px; color:#f9a8d4;">
+          🎁 Pilih Hadiah dari Tas ${gifted ? '(Sudah diberi hadiah hari ini)' : '(Maks. 1 hadiah/hari)'}
+        </h4>
+        ${giftableItems.length === 0
+          ? `<p style="font-size:12px; color:#94a3b8;">Tas kosong. Panen tanaman, pancing ikan, atau kumpulkan bahan terlebih dahulu!</p>`
+          : `<div class="grid-cards">` + giftableItems.map(k => {
+              const meta = ITEMS_META[k];
+              const isFav = npc.fav.includes(k);
+              const isLike = npc.like.includes(k);
+              const bonusTag = isFav ? '💖 Favorit (+20)' : (isLike ? '😊 Suka (+12)' : '🙂 Biasa (+6)');
+              return `<div class="card">
+                <strong>${meta.name} (x${state.inventory[k]})</strong>
+                <span>Reaksi: ${bonusTag}</span>
+                <button class="btn-gift" onclick="giveGiftToNPC('${npc.name}', '${k}')" ${gifted ? 'disabled' : ''}>
+                  ${gifted ? 'Sudah Diberi' : '🎁 Berikan Hadiah'}
+                </button>
+              </div>`;
+            }).join('') + `</div>`
+        }
+      `;
+    }
+
+    function storeToChest(key) {
+      if (!consumeItem(key, 1)) return;
+      state.storage[key] = (state.storage[key] || 0) + 1;
+      saveGame(false); updateHUD(); openModal('storage');
+    }
+
+    function takeFromChest(key) {
+      if ((state.storage[key] || 0) <= 0) return;
+      state.storage[key] -= 1;
+      if (state.storage[key] <= 0) delete state.storage[key];
+      addItem(key, 1);
+      saveGame(false); updateHUD(); openModal('storage');
+    }
+
+    function cookRecipe(recipeId) {
+      const rec = COOKING_RECIPES.find(r => r.id === recipeId);
+      if (!rec) return;
+      for (const [k, qty] of Object.entries(rec.req)) {
+        if ((state.inventory[k] || 0) < qty) return showToast('Bahan masakan kurang!');
+      }
+      for (const [k, qty] of Object.entries(rec.req)) {
+        consumeItem(k, qty);
+      }
+      addItem(rec.id, 1);
+      saveGame(false); updateHUD(); openModal('kitchen');
+      showToast(`👨‍🍳 Berhasil memasak ${ITEMS_META[rec.id].name}!`);
+    }
 
     function openModal(type) {
       const overlay = document.getElementById('modalOverlay');
@@ -1861,23 +2187,81 @@
       const body = document.getElementById('modalContent');
       overlay.style.display = 'flex';
 
-      if (type === 'npcs') {
-        title.textContent = '👥 15 Warga Desa — Lacak & Arahkan Rute';
-        body.innerHTML = `<div class="grid-cards">` + NPC_ROSTER.map(n => {
-          const friend = state.npcFriendship[n.name] || 20;
+      if (type === 'bed') {
+        title.textContent = '🛏️ Kasur Kayu Rumah Pemain';
+        body.innerHTML = `<div class="grid-cards">
+          <div class="card">
+            <strong>🌙 Tidur Hingga Pagi Hari</strong>
+            <span>Memulihkan stamina 100%, memajukan hari & tanaman, serta menyimpan progres otomatis.</span>
+            <button onclick="sleepNextDay()">Tidur Sekarang</button>
+          </div>
+          <div class="card">
+            <strong>💤 Istirahat Sejenak (+25 Stamina)</strong>
+            <span>Memulihkan sedikit tenaga dan memajukan waktu 1 jam.</span>
+            <button class="btn-nav" onclick="napOneHour()">Istirahat 1 Jam</button>
+          </div>
+        </div>`;
+      } else if (type === 'kitchen') {
+        title.textContent = '🍳 Dapur Masak Rumah Pemain';
+        body.innerHTML = `<div class="grid-cards">` + COOKING_RECIPES.map(r => {
+          const canCook = Object.entries(r.req).every(([k, qty]) => (state.inventory[k] || 0) >= qty);
           return `<div class="card">
-            <strong>${n.name}</strong>
-            <span>Peran: ${n.role}</span>
-            <span>Pertemanan: ❤️ ${friend}%</span>
-            <button class="btn-nav" onclick="setNavigationToNPC('${n.name}')">🧭 Arahkan Rute</button>
+            <strong>${r.name}</strong>
+            <span>Bahan: ${r.desc}</span>
+            <span style="color:#86efac;">Efek: +${r.stamina} ⚡ Stamina (Jual ${ITEMS_META[r.id].sell} G)</span>
+            <button onclick="cookRecipe('${r.id}')" ${canCook ? '' : 'disabled'}>${canCook ? 'Masak Hidangan' : 'Bahan Kurang'}</button>
           </div>`;
         }).join('') + `</div>`;
-      } else if (type === 'house') {
-        title.textContent = '🏠 Rumah Pemain — Istirahat & Masak';
-        body.innerHTML = `<div class="grid-cards">
-          <div class="card"><strong>🛏️ Tidur Hingga Besok</strong><span>Pulihkan 100% stamina & simpan.</span><button onclick="sleepNextDay()">Tidur</button></div>
-          <div class="card"><strong>🍲 Sup Hangat Panen</strong><span>1 Lobak + 1 Jagung (+65 Stamina)</span><button onclick="cookStew()" ${(state.inventory.turnip && state.inventory.corn) ? '' : 'disabled'}>Masak Sup</button></div>
-        </div>`;
+      } else if (type === 'storage') {
+        title.textContent = '🗄️ Lemari Penyimpanan Rumah';
+        const bagKeys = Object.keys(state.inventory);
+        const chestKeys = Object.keys(state.storage);
+        body.innerHTML = `
+          <div class="split-storage">
+            <div>
+              <h4 style="margin:0 0 8px 0; color:#fde047; font-size:13px;">🎒 Tas Pemain (${bagKeys.length} jenis)</h4>
+              ${bagKeys.length === 0 ? '<p style="font-size:12px; color:#94a3b8;">Tas kosong.</p>' : `<div class="grid-cards">` + bagKeys.map(k => {
+                const m = ITEMS_META[k] || { name: k };
+                return `<div class="card">
+                  <strong>${m.name} (x${state.inventory[k]})</strong>
+                  <button class="btn-warn" onclick="storeToChest('${k}')">Simpan ke Lemari ➔</button>
+                </div>`;
+              }).join('') + `</div>`}
+            </div>
+            <div>
+              <h4 style="margin:0 0 8px 0; color:#7dd3fc; font-size:13px;">🗄️ Isi Lemari (${chestKeys.length} jenis)</h4>
+              ${chestKeys.length === 0 ? '<p style="font-size:12px; color:#94a3b8;">Lemari masih kosong.</p>' : `<div class="grid-cards">` + chestKeys.map(k => {
+                const m = ITEMS_META[k] || { name: k };
+                return `<div class="card">
+                  <strong>${m.name} (x${state.storage[k]})</strong>
+                  <button class="btn-nav" onclick="takeFromChest('${k}')">⬅ Ambil ke Tas</button>
+                </div>`;
+              }).join('') + `</div>`}
+            </div>
+          </div>`;
+      } else if (type === 'npcs') {
+        const totalHearts = NPC_ROSTER.reduce((acc, n) => acc + getHeartLevel(state.npcFriendship[n.name] || 20), 0);
+        title.textContent = `❤️ 15 Warga Desa (${totalHearts}/75 Total Hati)`;
+        body.innerHTML = `<div class="grid-cards">` + NPC_ROSTER.map(n => {
+          const pts = state.npcFriendship[n.name] || 20;
+          const hearts = renderHeartIcons(pts);
+          const tier = getFriendshipTierLabel(pts);
+          const favText = n.fav.map(k => ITEMS_META[k]?.name || k).join(', ');
+          const gifted = !!state.npcGiftedToday[n.name];
+          return `<div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${n.name}</strong>
+              <span class="tier-tag">${tier}</span>
+            </div>
+            <span>Peran: ${n.role}</span>
+            <div class="heart-row">${hearts} <span style="font-size:11px; color:#cbd5e1;">(${pts}%)</span></div>
+            <span style="color:#f9a8d4; font-size:11px;">💖 Favorit: ${favText}</span>
+            <div class="btn-row">
+              <button class="btn-gift" onclick="openNPCInteractionModal('${n.name}')">${gifted ? '💬 Bicara ✓' : '🎁 Hadiah'}</button>
+              <button class="btn-nav" onclick="setNavigationToNPC('${n.name}')">🧭 Rute</button>
+            </div>
+          </div>`;
+        }).join('') + `</div>`;
       } else if (type === 'shop') {
         title.textContent = '🏪 Toko Benih & Ternak Bu Sari';
         const seeds = ['seed_turnip', 'seed_corn', 'seed_berry', 'seed_wheat'];
@@ -1941,7 +2325,7 @@
         body.innerHTML = `
           <canvas id="fullMapCanvas" width="560" height="560"></canvas>
           <div class="grid-cards" style="margin-top:10px;">
-            <div class="card"><strong>🏠 Rumah Pemain</strong><button class="btn-nav" onclick="setNavigationToLandmark('Rumah Pemain', -5.5, -2.5)">Rute</button></div>
+            <div class="card"><strong>🏠 Rumah Pemain</strong><button class="btn-nav" onclick="setNavigationToLandmark('Rumah Pemain', -5.5, -1.95)">Rute</button></div>
             <div class="card"><strong>🌱 Kebun 10x10</strong><button class="btn-nav" onclick="setNavigationToLandmark('Kebun 10x10', -8, 12)">Rute</button></div>
             <div class="card"><strong>🐄 Kandang Ternak</strong><button class="btn-nav" onclick="setNavigationToLandmark('Kandang Ternak', -17.5, 13.5)">Rute</button></div>
             <div class="card"><strong>⚒️ Bengkel Alat</strong><button class="btn-nav" onclick="setNavigationToLandmark('Bengkel Alat', 31, -2.5)">Rute</button></div>
@@ -1950,6 +2334,13 @@
           </div>`;
         renderHDMapCanvas(document.getElementById('fullMapCanvas'), true);
       }
+    }
+
+    function napOneHour() {
+      state.stamina = Math.min(state.maxStamina, state.stamina + 25);
+      state.timeMinutes += 60;
+      closeModal(); updateHUD();
+      showToast('💤 Istirahat 1 jam (+25 Stamina).');
     }
 
     function closeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
@@ -1981,20 +2372,34 @@
       else if (!a.active) { if (!consumeItem(key === 'jamMaker' ? 'berry' : 'wheat', 2)) return; a.active = true; a.daysLeft = 1; showToast('⚙️ Mesin mulai memproses!'); }
       updateHUD(); openModal('artisan');
     }
-    function cookStew() { if (!consumeItem('turnip', 1) || !consumeItem('corn', 1)) return; addItem('stew', 1); showToast('🍲 Sup Hangat matang!'); updateHUD(); openModal('house'); }
     function eatFood(k) { if (!consumeItem(k, 1)) return; state.stamina = Math.min(state.maxStamina, state.stamina + ITEMS_META[k].stamina); showToast(`😋 +${ITEMS_META[k].stamina} Stamina!`); updateHUD(); openModal('bag'); }
     function sellItem(k) { if (!consumeItem(k, 1)) return; const fest = getActiveFestival(); const earn = Math.round(ITEMS_META[k].sell * (fest ? fest.bonusSell : 1)); state.gold += earn; showToast(`💰 +${earn} G!`); updateHUD(); openModal('shipping'); }
     function claimQuest(id) { const q = state.quests.find(x => x.id === id); if (!q || q.claimed || q.progress < q.target) return; q.claimed = true; state.gold += q.reward; showToast(`🏆 +${q.reward} G!`); updateHUD(); openModal('quests'); }
 
-    // =========================================================================
-    // 15. MINIMAP HD & RUTE GPS
-    // =========================================================================
     const minimapCanvas = document.getElementById('minimapCanvas');
 
     function renderHDMapCanvas(targetCanvas, showFullLabels = false) {
       if (!targetCanvas) return;
       const ctx = targetCanvas.getContext('2d');
       const W = targetCanvas.width, H = targetCanvas.height;
+
+      if (state.currentArea === 'interior' && !showFullLabels) {
+        ctx.fillStyle = '#3b2415'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 6; ctx.strokeRect(18, 18, W - 36, H - 36);
+        const toIX = wx => ((wx + 5.3) / 10.6) * (W - 44) + 22;
+        const toIZ = wz => ((wz + 4.3) / 8.6) * (H - 44) + 22;
+
+        ctx.fillStyle = '#2563eb'; ctx.fillRect(toIX(-4.7), toIZ(-3.8), 52, 74); // Kasur
+        ctx.fillStyle = '#f97316'; ctx.fillRect(toIX(-0.8), toIZ(-3.8), 72, 34); // Dapur
+        ctx.fillStyle = '#eab308'; ctx.fillRect(toIX(3.5), toIZ(-2.3), 34, 58);  // Lemari
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(toIX(-0.9), toIZ(3.4), 48, 16);  // Pintu
+
+        const px = toIX(playerRig.root.position.x), py = toIZ(playerRig.root.position.z);
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+        return;
+      }
+
       const mapScale = W / 96;
       const toX = wx => (wx + 48) * mapScale;
       const toY = wz => (wz + 48) * mapScale;
@@ -2025,7 +2430,10 @@
       ctx.fillStyle = '#f59e0b';
       ctx.fillRect(toX(-8.1), toY(-7.7), 5.2 * mapScale, 4.4 * mapScale);
 
-      const px = toX(playerRig.root.position.x), py = toY(playerRig.root.position.z);
+      const pRefX = state.currentArea === 'interior' ? -5.5 : playerRig.root.position.x;
+      const pRefZ = state.currentArea === 'interior' ? -1.95 : playerRig.root.position.z;
+      const px = toX(pRefX), py = toY(pRefZ);
+
       if (activeNavTarget) {
         const dest = activeNavTarget.getPos();
         const dx = toX(dest.x), dy = toY(dest.z);
@@ -2045,9 +2453,6 @@
       ctx.restore();
     }
 
-    // =========================================================================
-    // 16. HUD & LOOP ANIMASI UTAMA
-    // =========================================================================
     function buildToolbar() {
       const tb = document.getElementById('toolbar');
       tb.innerHTML = TOOLS_LIST.map(t => {
@@ -2066,6 +2471,7 @@
     }
 
     function getCurrentZoneName(x, z) {
+      if (state.currentArea === 'interior') return 'Dalam Rumah Pemain';
       if (z > 21.5) return 'Dermaga Sungai';
       if (x < -1 && x > -15 && z > 5) return 'Kebun 10x10';
       if (x <= -28) return 'Hutan & Tambang';
@@ -2085,9 +2491,10 @@
       document.getElementById('hudPet').textContent = `🐶 ${state.pet.affection}%`;
 
       const fest = getActiveFestival();
+      const totalHearts = NPC_ROSTER.reduce((acc, n) => acc + getHeartLevel(state.npcFriendship[n.name] || 20), 0);
       document.getElementById('hudEvent').textContent = fest
         ? `🎉 ${fest.name} (x${fest.bonusSell.toFixed(2)})`
-        : `📅 15 Warga Patroli • ${state.weather}`;
+        : `❤️ ${totalHearts}/75 Hati Warga • ${state.weather}`;
 
       document.getElementById('zoneLabel').textContent = `📍 ${getCurrentZoneName(playerRig.root.position.x, playerRig.root.position.z)}`;
       buildToolbar();
@@ -2110,16 +2517,24 @@
       const isDuskOrDawn = (hour >= 17 && hour < 19) || (hour >= 5 && hour < 7);
       const sunFactor = Math.max(0.18, Math.sin(((hour - 5) / 14) * Math.PI));
 
-      sunLight.intensity = isNight ? 0.25 : 0.45 + sunFactor * 1.25;
-      sunLight.color.setHex(isNight ? 0x60a5fa : (isDuskOrDawn ? 0xfdba74 : 0xfff5db));
-      hemiLight.intensity = isNight ? 0.34 : 0.85;
-      hemiLight.color.setHex(isNight ? 0x3b82f6 : (isDuskOrDawn ? 0xfed7aa : 0xdff4ff));
+      if (state.currentArea === 'interior') {
+        scene.background.setHex(0x1c140e);
+        scene.fog.color.setHex(0x1c140e);
+        hemiLight.intensity = 0.72;
+        hemiLight.color.setHex(0xfef3c7);
+        sunLight.intensity = 0.55;
+      } else {
+        sunLight.intensity = isNight ? 0.25 : 0.45 + sunFactor * 1.25;
+        sunLight.color.setHex(isNight ? 0x60a5fa : (isDuskOrDawn ? 0xfdba74 : 0xfff5db));
+        hemiLight.intensity = isNight ? 0.34 : 0.85;
+        hemiLight.color.setHex(isNight ? 0x3b82f6 : (isDuskOrDawn ? 0xfed7aa : 0xdff4ff));
 
-      const skyHex = isNight
-        ? 0x0f172a
-        : (state.weather === 'Hujan' ? 0x64748b : (isDuskOrDawn ? 0xfb923c : 0x8ecae6));
-      scene.background.setHex(skyHex);
-      scene.fog.color.copy(scene.background);
+        const skyHex = isNight
+          ? 0x0f172a
+          : (state.weather === 'Hujan' ? 0x64748b : (isDuskOrDawn ? 0xfb923c : 0x8ecae6));
+        scene.background.setHex(skyHex);
+        scene.fog.color.copy(scene.background);
+      }
 
       const envReflectStrength = isNight ? 0.45 : (state.weather === 'Hujan' ? 1.1 : 1.9);
       riverMat.envMapIntensity = envReflectStrength;
@@ -2128,55 +2543,56 @@
       streetLamps.forEach(l => { l.ptLight.intensity = isNight ? 1.85 : 0; l.bulbMat.emissiveIntensity = isNight ? 1.45 : 0.2; });
       buildingWindows.forEach(w => { w.emissiveIntensity = isNight ? 1.1 : 0.15; });
 
-      // Animasi rumput 3D bergoyang tertiup angin di sekitar pemain
-      const windTime = now * 0.0024;
-      const windGust = state.weather === 'Hujan' ? 0.32 : 0.16;
-      const pxNow = playerRig.root.position.x, pzNow = playerRig.root.position.z;
-      for (let i = 0; i < placedGrass; i++) {
-        const gd = grassData[i];
-        if (Math.abs(gd.x - pxNow) > 36 || Math.abs(gd.z - pzNow) > 32) continue;
-        const sway = Math.sin(windTime + gd.x * 0.35 + gd.z * 0.28 + gd.phase) * windGust;
-        dummyObj.position.set(gd.x, 0.02, gd.z);
-        dummyObj.rotation.set(sway, gd.rotY, sway * 0.65);
-        dummyObj.scale.set(1, gd.scaleY, 1);
-        dummyObj.updateMatrix();
-        grassInstanced.setMatrixAt(i, dummyObj.matrix);
-      }
-      grassInstanced.instanceMatrix.needsUpdate = true;
-
-      rainSystem.visible = state.weather === 'Hujan';
-      if (rainSystem.visible) {
-        const pos = rainSystem.geometry.attributes.position.array;
-        for (let i = 0; i < rainCount; i++) {
-          pos[i * 3 + 1] -= dt * 24;
-          if (pos[i * 3 + 1] < 0) pos[i * 3 + 1] = 26;
+      if (state.currentArea === 'outdoor') {
+        const windTime = now * 0.0024;
+        const windGust = state.weather === 'Hujan' ? 0.32 : 0.16;
+        const pxNow = playerRig.root.position.x, pzNow = playerRig.root.position.z;
+        for (let i = 0; i < placedGrass; i++) {
+          const gd = grassData[i];
+          if (Math.abs(gd.x - pxNow) > 36 || Math.abs(gd.z - pzNow) > 32) continue;
+          const sway = Math.sin(windTime + gd.x * 0.35 + gd.z * 0.28 + gd.phase) * windGust;
+          dummyObj.position.set(gd.x, 0.02, gd.z);
+          dummyObj.rotation.set(sway, gd.rotY, sway * 0.65);
+          dummyObj.scale.set(1, gd.scaleY, 1);
+          dummyObj.updateMatrix();
+          grassInstanced.setMatrixAt(i, dummyObj.matrix);
         }
-        rainSystem.geometry.attributes.position.needsUpdate = true;
-      }
+        grassInstanced.instanceMatrix.needsUpdate = true;
 
-      fireflies.forEach(ff => {
-        ff.mesh.visible = isNight && state.weather !== 'Hujan';
-        if (ff.mesh.visible) {
-          ff.phase += dt * 2.2;
-          ff.mesh.position.x = ff.bx + Math.cos(ff.phase) * 1.6;
-          ff.mesh.position.z = ff.bz + Math.sin(ff.phase * 1.3) * 1.6;
-          ff.mesh.position.y = 1.1 + Math.sin(ff.phase * 2) * 0.45;
+        rainSystem.visible = state.weather === 'Hujan';
+        if (rainSystem.visible) {
+          const pos = rainSystem.geometry.attributes.position.array;
+          for (let i = 0; i < rainCount; i++) {
+            pos[i * 3 + 1] -= dt * 24;
+            if (pos[i * 3 + 1] < 0) pos[i * 3 + 1] = 26;
+          }
+          rainSystem.geometry.attributes.position.needsUpdate = true;
         }
-      });
 
-      riverRipples.forEach((rp, idx) => {
-        rp.position.x += dt * 1.6;
-        if (rp.position.x > 46) rp.position.x = -46;
-        rp.scale.x = 0.85 + Math.sin(now * 0.004 + idx) * 0.25;
-      });
-      cloudGroup.children.forEach(c => {
-        c.position.x += dt * 0.9;
-        if (c.position.x > 65) c.position.x = -65;
-      });
-      steamParticles.forEach(sp => {
-        sp.mesh.position.y += dt * sp.speed;
-        if (sp.mesh.position.y > 3.8) sp.mesh.position.y = 0.7;
-      });
+        fireflies.forEach(ff => {
+          ff.mesh.visible = isNight && state.weather !== 'Hujan';
+          if (ff.mesh.visible) {
+            ff.phase += dt * 2.2;
+            ff.mesh.position.x = ff.bx + Math.cos(ff.phase) * 1.6;
+            ff.mesh.position.z = ff.bz + Math.sin(ff.phase * 1.3) * 1.6;
+            ff.mesh.position.y = 1.1 + Math.sin(ff.phase * 2) * 0.45;
+          }
+        });
+
+        riverRipples.forEach((rp, idx) => {
+          rp.position.x += dt * 1.6;
+          if (rp.position.x > 46) rp.position.x = -46;
+          rp.scale.x = 0.85 + Math.sin(now * 0.004 + idx) * 0.25;
+        });
+        cloudGroup.children.forEach(c => {
+          c.position.x += dt * 0.9;
+          if (c.position.x > 65) c.position.x = -65;
+        });
+        steamParticles.forEach(sp => {
+          sp.mesh.position.y += dt * sp.speed;
+          if (sp.mesh.position.y > 3.8) sp.mesh.position.y = 0.7;
+        });
+      }
 
       for (let i = swingParticles.length - 1; i >= 0; i--) {
         const p = swingParticles[i];
@@ -2211,7 +2627,7 @@
       const isMoving = len > 0.05;
       if (isMoving) {
         mx /= len; mz /= len;
-        const speed = 7.6 * dt;
+        const speed = (state.currentArea === 'interior' ? 5.6 : 7.6) * dt;
         const nx = playerRig.root.position.x + mx * speed;
         const nz = playerRig.root.position.z + mz * speed;
         if (canMoveTo(nx, playerRig.root.position.z)) playerRig.root.position.x = nx;
@@ -2289,42 +2705,46 @@
         }
       }
 
-      npcEntities.forEach(n => {
-        const distToPlayer = Math.hypot(n.rig.root.position.x - playerRig.root.position.x, n.rig.root.position.z - playerRig.root.position.z);
-        if (distToPlayer < 2.2) {
-          n.rig.root.rotation.y = Math.atan2(playerRig.root.position.x - n.rig.root.position.x, playerRig.root.position.z - n.rig.root.position.z);
-          animateHumanWalk(n.rig, n.walkPhase, false);
-        } else {
-          const targetWp = n.route[n.wpIdx];
-          const tx = targetWp.x + n.laneOffset, tz = targetWp.z + n.laneOffset;
-          const dx = tx - n.rig.root.position.x, dz = tz - n.rig.root.position.z;
-          const dWp = Math.hypot(dx, dz);
-          if (dWp < 0.45) { n.wpIdx = (n.wpIdx + 1) % n.route.length; }
-          else {
-            const vx = (dx / dWp) * n.speed * dt, vz = (dz / dWp) * n.speed * dt;
-            const nextX = n.rig.root.position.x + vx, nextZ = n.rig.root.position.z + vz;
-            if (!isPointBlocked(nextX, nextZ, 0.35)) { n.rig.root.position.x = nextX; n.rig.root.position.z = nextZ; }
-            else { n.wpIdx = (n.wpIdx + 1) % n.route.length; }
-            n.rig.root.rotation.y = Math.atan2(dx, dz);
-            n.walkPhase += dt * 9.5;
-            animateHumanWalk(n.rig, n.walkPhase, true);
+      if (state.currentArea === 'outdoor') {
+        npcEntities.forEach(n => {
+          const distToPlayer = Math.hypot(n.rig.root.position.x - playerRig.root.position.x, n.rig.root.position.z - playerRig.root.position.z);
+          if (distToPlayer < 2.2) {
+            n.rig.root.rotation.y = Math.atan2(playerRig.root.position.x - n.rig.root.position.x, playerRig.root.position.z - n.rig.root.position.z);
+            animateHumanWalk(n.rig, n.walkPhase, false);
+          } else {
+            const targetWp = n.route[n.wpIdx];
+            const tx = targetWp.x + n.laneOffset, tz = targetWp.z + n.laneOffset;
+            const dx = tx - n.rig.root.position.x, dz = tz - n.rig.root.position.z;
+            const dWp = Math.hypot(dx, dz);
+            if (dWp < 0.45) { n.wpIdx = (n.wpIdx + 1) % n.route.length; }
+            else {
+              const vx = (dx / dWp) * n.speed * dt, vz = (dz / dWp) * n.speed * dt;
+              const nextX = n.rig.root.position.x + vx, nextZ = n.rig.root.position.z + vz;
+              if (!isPointBlocked(nextX, nextZ, 0.35)) { n.rig.root.position.x = nextX; n.rig.root.position.z = nextZ; }
+              else { n.wpIdx = (n.wpIdx + 1) % n.route.length; }
+              n.rig.root.rotation.y = Math.atan2(dx, dz);
+              n.walkPhase += dt * 9.5;
+              animateHumanWalk(n.rig, n.walkPhase, true);
+            }
           }
-        }
-        n.interObj.x = n.rig.root.position.x; n.interObj.z = n.rig.root.position.z;
-      });
+          n.interObj.x = n.rig.root.position.x; n.interObj.z = n.rig.root.position.z;
+        });
+      }
 
       const pdx = playerRig.root.position.x - petGroup.position.x, pdz = playerRig.root.position.z - petGroup.position.z;
       const pdist = Math.hypot(pdx, pdz);
-      if (pdist > 2.1) {
+      const minPetDist = state.currentArea === 'interior' ? 1.35 : 2.1;
+      if (pdist > minPetDist) {
         petGroup.position.x += (pdx / pdist) * 5.4 * dt;
         petGroup.position.z += (pdz / pdist) * 5.4 * dt;
         petGroup.rotation.y = Math.atan2(pdx, pdz);
         tail.rotation.z = Math.sin(now * 0.025) * 0.45;
       }
-      const petInter = interactables.find(i => i.dynamicPet);
-      if (petInter) { petInter.x = petGroup.position.x; petInter.z = petGroup.position.z; }
+      [...interactables, ...interiorInteractables].filter(i => i.dynamicPet).forEach(pi => {
+        pi.x = petGroup.position.x; pi.z = petGroup.position.z;
+      });
 
-      if (activeNavTarget) {
+      if (activeNavTarget && state.currentArea === 'outdoor') {
         const dest = activeNavTarget.getPos();
         const dNav = Math.round(Math.hypot(dest.x - playerRig.root.position.x, dest.z - playerRig.root.position.z));
         if (dNav <= 2) {
@@ -2336,22 +2756,27 @@
         }
       }
 
-      const lookX = playerRig.root.position.x + Math.sin(playerRig.root.rotation.y) * 1.1;
-      const lookZ = playerRig.root.position.z + Math.cos(playerRig.root.rotation.y) * 1.1;
       hoveredFarmIdx = -1;
-      let bestDist = 1.1;
-      for (let i = 0; i < 100; i++) {
-        const dTile = Math.hypot(farmMeshes[i].wx - lookX, farmMeshes[i].wz - lookZ);
-        if (dTile < bestDist) { bestDist = dTile; hoveredFarmIdx = i; }
+      if (state.currentArea === 'outdoor') {
+        const lookX = playerRig.root.position.x + Math.sin(playerRig.root.rotation.y) * 1.1;
+        const lookZ = playerRig.root.position.z + Math.cos(playerRig.root.rotation.y) * 1.1;
+        let bestDist = 1.1;
+        for (let i = 0; i < 100; i++) {
+          const dTile = Math.hypot(farmMeshes[i].wx - lookX, farmMeshes[i].wz - lookZ);
+          if (dTile < bestDist) { bestDist = dTile; hoveredFarmIdx = i; }
+        }
+        if (hoveredFarmIdx >= 0) {
+          targetBox.visible = true;
+          targetBox.position.set(farmMeshes[hoveredFarmIdx].wx, 0.16, farmMeshes[hoveredFarmIdx].wz);
+        } else { targetBox.visible = false; }
+      } else {
+        targetBox.visible = false;
       }
-      if (hoveredFarmIdx >= 0) {
-        targetBox.visible = true;
-        targetBox.position.set(farmMeshes[hoveredFarmIdx].wx, 0.16, farmMeshes[hoveredFarmIdx].wz);
-      } else { targetBox.visible = false; }
 
+      const activeList = state.currentArea === 'interior' ? interiorInteractables : interactables;
       nearestInteractable = null;
       let minInterDist = Infinity;
-      for (const it of interactables) {
+      for (const it of activeList) {
         if (it.type === 'forage' && forageNodes[it.refIdx].collected) continue;
         const dist = Math.hypot(it.x - playerRig.root.position.x, it.z - playerRig.root.position.z);
         if (dist <= it.radius && dist < minInterDist) { minInterDist = dist; nearestInteractable = it; }
@@ -2362,8 +2787,13 @@
         promptEl.textContent = `[E] • ${nearestInteractable.label}`;
       } else { promptEl.style.display = 'none'; }
 
-      camera.position.lerp(new THREE.Vector3(playerRig.root.position.x, 16.5, playerRig.root.position.z + 20.5), 0.1);
-      camera.lookAt(playerRig.root.position.x, 1.1, playerRig.root.position.z - 1.5);
+      if (state.currentArea === 'interior') {
+        camera.position.lerp(new THREE.Vector3(playerRig.root.position.x * 0.45, 9.2, playerRig.root.position.z + 9.2), 0.12);
+        camera.lookAt(playerRig.root.position.x * 0.55, 0.9, playerRig.root.position.z - 1.2);
+      } else {
+        camera.position.lerp(new THREE.Vector3(playerRig.root.position.x, 16.5, playerRig.root.position.z + 20.5), 0.1);
+        camera.lookAt(playerRig.root.position.x, 1.1, playerRig.root.position.z - 1.5);
+      }
 
       renderHDMapCanvas(minimapCanvas, false);
 
